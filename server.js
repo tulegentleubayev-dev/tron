@@ -111,8 +111,10 @@ function push(room) {
   room.lastActive = Date.now();
   for (const p of room.players) if (p.connected && p.socketId) io.to(p.socketId).emit('state', view(room, p));
 }
-function log(room, t, c = '') {
-  room.log.push({ t, c });
+// s — метка звука для клиента
+function log(room, t, c = '', s = '') {
+  room.logN = (room.logN || 0) + 1;
+  room.log.push({ t, c, s, n: room.logN });
   if (room.log.length > 120) room.log.shift();
 }
 
@@ -207,8 +209,8 @@ async function loseCard(room, p, reason) {
     c = p.cards[idx] && !p.cards[idx].dead ? p.cards[idx] : l[0];
   }
   c.dead = true;
-  log(room, `${p.name} теряет союзника: ${ROLES[c.r]}`, 'bad');
-  if (!alive(p)) log(room, `${p.name} выбывает из борьбы за трон`, 'bad');
+  log(room, `${p.name} теряет союзника: ${ROLES[c.r]}`, 'bad', alive(p) ? 'lose' : '');
+  if (!alive(p)) log(room, `${p.name} выбывает из борьбы за трон`, 'bad', 'out');
   push(room);
   await sleep(600);
 }
@@ -222,13 +224,13 @@ async function askChallenge(room, claimant, role, text, action = null, target = 
 }
 
 async function resolveChallenge(room, claimant, role, challenger) {
-  log(room, `${challenger.name}: «Не верю!»`);
+  log(room, `${challenger.name}: «Не верю!»`, '', 'challenge');
   push(room);
   await sleep(700);
   const c = live(claimant).find((x) => x.r === role);
   if (c) {
     io.to(room.code).emit('reveal', { name: claimant.name, role, v: c.v, truth: true });
-    log(room, `${claimant.name} показывает карту: ${ROLES[role]}. Это правда!`, 'good');
+    log(room, `${claimant.name} показывает карту: ${ROLES[role]}. Это правда!`, 'good', 'truth');
     room.deck.push({ r: c.r, v: c.v });
     shuffle(room.deck);
     Object.assign(c, room.deck.pop());
@@ -238,7 +240,7 @@ async function resolveChallenge(room, claimant, role, challenger) {
     return true;
   }
   io.to(room.code).emit('reveal', { name: claimant.name, role, truth: false });
-  log(room, `${claimant.name}: блеф раскрыт!`, 'good');
+  log(room, `${claimant.name}: блеф раскрыт!`, 'good', 'bluff');
   push(room);
   await sleep(1600);
   await loseCard(room, claimant, 'Тебя поймали на блефе');
@@ -268,7 +270,8 @@ async function turn(room, p) {
   const a = v.a;
   const X = ACTIONS[a];
   const t = v.t ? byId(room, v.t) : null;
-  log(room, `${p.name}: ${X.n}${t ? ' → ' + t.name : ''}${X.role ? ` (заявляет: ${ROLES[X.role]})` : ''}`);
+  log(room, `${p.name}: ${X.n}${t ? ' → ' + t.name : ''}${X.role ? ` (заявляет: ${ROLES[X.role]})` : ''}`, '',
+    { vote: 'vote', assassinate: 'assassin', steal: 'steal', exchange: 'exchange' }[a] || 'act');
   if (X.cost) p.coins -= X.cost;
   push(room);
 
@@ -286,7 +289,7 @@ async function turn(room, p) {
   if (X.blk) {
     const b = await askBlock(room, p, a, t, `${what}.`);
     if (b) {
-      log(room, `${b.p.name} блокирует (заявляет: ${ROLES[b.r]})`);
+      log(room, `${b.p.name} блокирует (заявляет: ${ROLES[b.r]})`, '', 'block');
       push(room);
       const ch = await askChallenge(room, b.p, b.r, `${b.p.name} блокирует «${X.n}», заявляя, что он ${ROLES[b.r]}.`, 'block', p);
       if (!ch || (await resolveChallenge(room, b.p, b.r, ch))) {
@@ -335,7 +338,7 @@ async function runGame(room) {
   }
   room.order = shuffle(room.players.map((p) => p.id));
   room.cur = 0;
-  log(room, `Король мёртв. Борьба за трон началась! Первый ход: ${byId(room, room.order[0]).name}`);
+  log(room, `Король мёртв. Борьба за трон началась! Первый ход: ${byId(room, room.order[0]).name}`, '', 'start');
   push(room);
 
   while (!room.dead && alivePlayers(room).length > 1) {
@@ -351,7 +354,7 @@ async function runGame(room) {
   const w = alivePlayers(room)[0];
   room.phase = 'over';
   room.winner = w ? w.id : null;
-  if (w) log(room, `Да здравствует король ${w.name}!`, 'good');
+  if (w) log(room, `Да здравствует король ${w.name}!`, 'good', 'win');
   push(room);
 }
 
@@ -472,7 +475,7 @@ io.on('connection', (socket) => {
         clearTimeout(room.timer);
         const fn = room.onTimeout;
         room.timer = setTimeout(() => room.resolve && room.resolve(fn()), pd.deadline - Date.now());
-        log(room, `${p.name} просит ещё 30 секунд на спор`);
+        log(room, `${p.name} просит ещё 30 секунд на спор`, '', 'more');
         push(room);
         break;
       }

@@ -36,12 +36,17 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 .card.dead::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 47%,var(--red) 48% 52%,transparent 53%)}
 .back{aspect-ratio:3/4;border-radius:10px;border:1.5px solid #8a6d3b;background:radial-gradient(circle at 50% 45%,#2a1d2e,#120d15 70%);display:grid;place-items:center}
 .back svg{width:46%;opacity:.85}
+.mus{display:flex;align-items:center;gap:8px}
+#musBtn,#sfxBtn{display:inline-flex;align-items:center;gap:8px}
+#sfxBtn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#musBtn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#musVol{width:90px;min-height:auto;padding:0;accent-color:#d9b46a;background:none;border:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><h1>Трон мёртвого короля</h1><div class="tr"><span id="topInfo"></span><button class="btn ghost" id="leave" hidden>Выйти</button><button class="btn ghost" id="rulesBtn">Правила</button></div></div>
+<div class="top"><h1>Трон мёртвого короля</h1><div class="tr"><span id="topInfo"></span><button class="btn ghost" id="leave" hidden>Выйти</button><div class="mus"><button class="btn ghost" id="musBtn" aria-pressed="false" title="Фоновая музыка"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span id="musTxt">Музыка</span></button><input type="range" id="musVol" min="0" max="100" aria-label="Громкость музыки"></div><button class="btn ghost" id="sfxBtn" aria-pressed="true" title="Звуки событий"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="sfxTxt">Звуки</span></button><button class="btn ghost" id="rulesBtn">Правила</button></div></div>
 
 <style>
 .home{max-width:520px;margin:30px auto;background:var(--felt);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:18px}
@@ -232,7 +237,7 @@ $('practice').onclick=()=>socket.emit('practice',{name:myName()||'Игрок',to
 $('leave').onclick=()=>{location.href='/'};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
 socket.on('connect',()=>{const code=joined||qp;if(code&&store.get('name'))socket.emit('join',{code,name:store.get('name'),token},r=>{if(r.ok)enter(r);else if(joined){joined=null;S=null;render()}})});
-socket.on('state',s=>{S=s;offset=s.now-Date.now();const k=s.pending&&s.pending.kind==='exchange'?String(s.pending.deadline):'';if(k!==selKey){selKey=k;sel=new Set()}if(!(s.pending&&s.pending.kind==='action'&&s.pending.who===s.you))targeting=null;render()});
+socket.on('state',s=>{if(window.__sfx)window.__sfx.onState(S,s);S=s;offset=s.now-Date.now();const k=s.pending&&s.pending.kind==='exchange'?String(s.pending.deadline):'';if(k!==selKey){selKey=k;sel=new Set()}if(!(s.pending&&s.pending.kind==='action'&&s.pending.who===s.you))targeting=null;render()});
 socket.on('reveal',m=>{const v=$('rev');v.innerHTML=`<div class="rev">${card(m.role,0,m.v)}<p>${esc(m.name)}: ${m.truth?'это правда!':'блеф раскрыт!'}</p></div>`;v.hidden=false;clearTimeout(v._t);v._t=setTimeout(()=>v.hidden=true,1600)});
 $('copy').onclick=()=>{const i=$('llink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>$('copy').textContent='Скопировано',()=>document.execCommand&&document.execCommand('copy'))};
 $('startBtn').onclick=()=>socket.emit('start');
@@ -313,6 +318,109 @@ $('prompt').onclick=e=>{
 };
 $('hand').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)act({type:'lose',i:+b.dataset.i})};
 render();
+
+// ---------- Фоновая музыка ----------
+// Если в папке public/music лежат track1.mp3 … track8.mp3, играют они по кругу.
+// Если файлов нет, играет встроенный мрачный эмбиент, собранный прямо в браузере.
+const Music=(()=>{
+ let on=store.get('mus')!=='0',vol=+(store.get('musVol')??35),started=false,ctx=null,master=null,timer=null,audio=null,tracks=null,ti=0;
+ const NOTE=n=>440*Math.pow(2,(n-69)/12);
+ const CHORDS=[[50,53,57],[46,50,53],[48,52,55],[45,48,52]]; // Ре минор, Си-бемоль, До, Ля минор
+ const SCALE=[62,65,67,69,72,74,77];
+ function reverb(){const len=ctx.sampleRate*3.5,b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const r=ctx.createConvolver();r.buffer=b;return r}
+ function tone(type,f,t,a,hold,rel,g,dest,cut){const o=ctx.createOscillator(),e=ctx.createGain(),lp=ctx.createBiquadFilter();o.type=type;o.frequency.value=f;lp.type='lowpass';lp.frequency.value=cut;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.setValueAtTime(g,t+a+hold);e.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);o.connect(lp);lp.connect(e);e.connect(dest);o.start(t);o.stop(t+a+hold+rel+.1)}
+ function synth(){
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  const rv=reverb(),wet=ctx.createGain();wet.gain.value=.55;rv.connect(wet);wet.connect(master);
+  const bus=ctx.createGain();bus.connect(master);bus.connect(rv);
+  // гул
+  const dl=ctx.createBiquadFilter();dl.type='lowpass';dl.frequency.value=260;const dg=ctx.createGain();dg.gain.value=.07;dl.connect(dg);dg.connect(bus);
+  [[NOTE(38),0],[NOTE(38),7],[NOTE(45),-5]].forEach(([f,dt])=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;o.connect(dl);o.start()});
+  const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.05;lg.gain.value=120;lfo.connect(lg);lg.connect(dl.frequency);lfo.start();
+  let next=ctx.currentTime+.2,ci=0,pl=ctx.currentTime+2;
+  timer=setInterval(()=>{const now=ctx.currentTime;
+   while(next<now+1){CHORDS[ci%4].forEach(n=>{tone('triangle',NOTE(n),next,2.5,3.5,3,.05,bus,900);tone('sine',NOTE(n+12),next,3,3,3,.02,bus,1400)});ci++;next+=8}
+   while(pl<now+1){if(Math.random()<.55){const n=SCALE[Math.floor(Math.random()*SCALE.length)];tone('triangle',NOTE(n),pl,.006,.02,1.6,.07,bus,2400)}pl+=.5+Math.random()*1.1}
+  },250);
+ }
+ async function findTracks(){const out=[];for(let i=1;i<=8;i++){try{const r=await fetch(`/music/track${i}.mp3`,{method:'HEAD'});if(r.ok)out.push(`/music/track${i}.mp3`);else break}catch(e){break}}return out}
+ function playTrack(){if(!tracks.length)return;audio.src=tracks[ti%tracks.length];audio.volume=vol/100;audio.play().catch(()=>{})}
+ async function start(){
+  if(started)return;started=true;
+  tracks=await findTracks();
+  if(tracks.length){audio=new Audio();audio.addEventListener('ended',()=>{ti++;playTrack()});playTrack()}
+  else{synth();apply()}
+ }
+ function apply(){
+  if(audio){audio.volume=vol/100;on?audio.play().catch(()=>{}):audio.pause()}
+  if(master){if(on&&ctx.state==='suspended')ctx.resume();master.gain.cancelScheduledValues(ctx.currentTime);master.gain.linearRampToValueAtTime(on?(vol/100)*.9:0,ctx.currentTime+1)}
+  $('musBtn').setAttribute('aria-pressed',on);$('musTxt').textContent=on?'Музыка':'Без музыки';$('musVol').value=vol;$('musVol').disabled=!on;
+ }
+ // браузер разрешает звук только после первого нажатия на странице
+ const kick=()=>{if(on)start().then(apply);document.removeEventListener('pointerdown',kick);document.removeEventListener('keydown',kick)};
+ document.addEventListener('pointerdown',kick);document.addEventListener('keydown',kick);
+ $('musBtn').onclick=()=>{on=!on;store.set('mus',on?'1':'0');if(on&&!started)start().then(apply);else apply()};
+ $('musVol').oninput=e=>{vol=+e.target.value;store.set('musVol',String(vol));apply()};
+ apply();
+})();
+
+// ---------- Звуки событий ----------
+// Все звуки синтезируются в браузере, файлы не нужны.
+const Sfx=(()=>{
+ let on=store.get('sfx')!=='0',ctx=null,out=null,lastN=-1,lastTick=-1;
+ const init=()=>{if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination)};
+ const T=()=>ctx.currentTime;
+ function env(g,t,a,d,peak){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)}
+ function osc(type,f,t,a,d,peak,f2,cut){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);let n=o;if(cut){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;o.connect(lp);n=lp}n.connect(g);g.connect(out);env(g,t,a,d,peak);o.start(t);o.stop(t+a+d+.05)}
+ function noise(t,d,peak,type,f,q=1,f2){const len=Math.ceil(ctx.sampleRate*(d+.05)),b=ctx.createBuffer(1,len,ctx.sampleRate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=Math.random()*2-1;const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q;s.connect(fl);fl.connect(g);g.connect(out);env(g,t,.005,d,peak);s.start(t);s.stop(t+d+.05)}
+ function bell(f,t,d,peak){[1,2.4,3,4.2,5.4,6.8].forEach((r,i)=>osc('sine',f*r,t,.01,d/(1+i*.5),peak/(1+i*.8)))}
+ const SND={
+  click:t=>{noise(t,.03,.12,'bandpass',2400,4);osc('sine',900,t,.002,.04,.05)},
+  coin:t=>{osc('triangle',1568,t,.003,.22,.12);osc('triangle',2093,t+.07,.003,.3,.1);noise(t,.04,.04,'highpass',6000)},
+  coinDown:t=>{osc('triangle',1175,t,.003,.15,.08);osc('triangle',880,t+.08,.003,.2,.07)},
+  act:t=>{osc('triangle',330,t,.01,.18,.06,null,1500)},
+  challenge:t=>{osc('sine',110,t,.005,.5,.5,38);noise(t,.18,.25,'lowpass',900);osc('sawtooth',220,t,.01,.35,.06,110,800)},
+  truth:t=>{[1047,1319,1568,2093].forEach((f,i)=>bell(f/2,t+i*.09,1.4,.07))},
+  bluff:t=>{osc('sawtooth',196,t,.01,.6,.08,98,900);osc('sawtooth',207.6,t,.01,.6,.08,104,900);osc('sine',70,t+.05,.01,.5,.25,40)},
+  block:t=>{[520,1210,1870,2650,3400].forEach((f,i)=>osc('sine',f,t,.002,.7/(1+i*.4),.12/(1+i*.6)));noise(t,.08,.15,'highpass',3000)},
+  vote:t=>{[0,.2].forEach(dt=>{noise(t+dt,.07,.45,'bandpass',700,3);osc('sine',140,t+dt,.003,.18,.3,70)});bell(98,t+.45,3,.12)},
+  assassin:t=>{noise(t,.35,.18,'bandpass',800,2,6000);osc('sine',2400,t+.25,.002,.25,.04,3200)},
+  steal:t=>{noise(t,.22,.12,'bandpass',1200,1.5,4000);SND.coin(t+.18)},
+  exchange:t=>{for(let i=0;i<5;i++)noise(t+i*.06,.05,.1,'bandpass',1800+i*200,2)},
+  lose:t=>{osc('sine',80,t,.005,1.1,.5,35);noise(t,.5,.2,'lowpass',400);osc('triangle',220,t+.05,.01,.9,.05,110)},
+  out:t=>{osc('sine',60,t,.005,1.4,.5,30);bell(110,t+.1,4,.18);bell(110,t+1.6,4,.12)},
+  turn:t=>{osc('sawtooth',293.7,t,.05,.35,.08,null,1100);osc('sawtooth',440,t+.25,.05,.6,.09,null,1300)},
+  more:t=>{bell(880,t,1,.05)},
+  start:t=>{bell(73.4,t,5,.25);osc('sine',55,t,.01,3,.3)},
+  win:t=>{[293.7,370,440,587.3].forEach((f,i)=>{osc('sawtooth',f,t+i*.16,.02,.5,.07,null,1800);osc('triangle',f*2,t+i*.16,.02,.5,.05)});[293.7,370,440,587.3].forEach(f=>osc('sawtooth',f,t+.7,.05,1.8,.05,null,1600))},
+  defeat:t=>{[220,207.6,196,174.6].forEach((f,i)=>osc('triangle',f,t+i*.3,.02,.6,.09,null,1200))},
+  tick:t=>{osc('square',1400,t,.001,.04,.05,null,3000)}
+ };
+ function play(name,delay=0){if(!on||!SND[name])return;try{init();if(ctx.state==='suspended')ctx.resume();SND[name](T()+.02+delay)}catch(e){console.warn('sfx',name,e)}}
+ function needsMe(s){const p=s&&s.pending;if(!p||s.phase!=='game')return false;return (p.kind==='action'&&p.who===s.you)||((p.kind==='challenge'||p.kind==='block')&&p.canAct)||((p.kind==='lose'||p.kind==='exchange')&&p.who===s.you)}
+ function onState(prev,s){
+  const maxN=s.log.reduce((m,l)=>Math.max(m,l.n||0),0);
+  if(lastN<0||!prev||prev.code!==s.code){lastN=maxN;return}
+  let k=0;
+  for(const l of s.log){if((l.n||0)<=lastN||!l.s)continue;
+   const name=l.s==='win'?(s.winner===s.you?'win':'defeat'):l.s;
+   play(name,k*.35);k++}
+  lastN=Math.max(lastN,maxN);
+  let up=false,down=false;
+  for(const p of s.players){const q=prev.players.find(x=>x.id===p.id);if(!q||!q.inGame||!p.inGame)continue;if(p.coins>q.coins)up=true;else if(p.coins<q.coins)down=true}
+  if(up)play('coin',k*.35);else if(down)play('coinDown',k*.35);
+  const pp=prev.pending,np=s.pending;
+  if(np&&np.kind==='action'&&np.who===s.you&&!(pp&&pp.kind==='action'&&pp.who===s.you))play('turn',.2);
+ }
+ setInterval(()=>{if(!S||!needsMe(S))return;const left=Math.ceil((S.pending.deadline-(Date.now()+offset))/1000);if(left>0&&left<=5&&left!==lastTick){lastTick=left;play('tick')}},200);
+ document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))play('click')});
+ const apply=()=>{$('sfxBtn').setAttribute('aria-pressed',on);$('sfxTxt').textContent=on?'Звуки':'Без звуков'};
+ $('sfxBtn').onclick=()=>{on=!on;store.set('sfx',on?'1':'0');apply()};
+ apply();
+ return {onState,play};
+})();
+window.__sfx=Sfx;
 }
 </script>
 </body>
