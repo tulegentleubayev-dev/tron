@@ -41,7 +41,7 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 </head>
 <body>
 <div class="wrap">
-<div class="top"><h1>Трон мёртвого короля</h1><div class="tr"><span id="topInfo"></span><button class="btn ghost" id="rulesBtn">Правила</button></div></div>
+<div class="top"><h1>Трон мёртвого короля</h1><div class="tr"><span id="topInfo"></span><button class="btn ghost" id="leave" hidden>Выйти</button><button class="btn ghost" id="rulesBtn">Правила</button></div></div>
 
 <style>
 .home{max-width:520px;margin:30px auto;background:var(--felt);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:18px}
@@ -57,6 +57,7 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 <p>Король умер, не оставив наследника. Собери друзей в Discord, создай комнату и кинь им ссылку.</p>
 <label>Твоё имя<input id="name" maxlength="16" autocomplete="nickname" placeholder="Например, Раим"></label>
 <button class="btn gold" id="create">Создать комнату</button>
+<button class="btn" id="practice">Пробная партия с ботами</button>
 <div class="or">или войти по коду</div>
 <div class="row"><input id="code" maxlength="4" placeholder="КОД" style="text-transform:uppercase;letter-spacing:4px"><button class="btn" id="join">Войти</button></div>
 <p class="err" id="err" role="alert"></p>
@@ -227,6 +228,8 @@ const myName=()=>{const n=$('name').value.trim();store.set('name',n);return n};
 function enter(res){if(res.err){$('err').textContent=res.err;return}joined=res.code;$('err').textContent='';history.replaceState(null,'','?r='+res.code)}
 $('create').onclick=()=>{if(!myName()){$('err').textContent='Введи имя';$('name').focus();return}socket.emit('create',{name:myName(),token},enter)};
 $('join').onclick=()=>{if(!myName()){$('err').textContent='Введи имя';$('name').focus();return}const code=$('code').value.trim().toUpperCase();if(!code){$('err').textContent='Введи код комнаты';return}socket.emit('join',{code,name:myName(),token},enter)};
+$('practice').onclick=()=>socket.emit('practice',{name:myName()||'Игрок',token,bots:3},enter);
+$('leave').onclick=()=>{location.href='/'};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
 socket.on('connect',()=>{const code=joined||qp;if(code&&store.get('name'))socket.emit('join',{code,name:store.get('name'),token},r=>{if(r.ok)enter(r);else if(joined){joined=null;S=null;render()}})});
 socket.on('state',s=>{S=s;offset=s.now-Date.now();const k=s.pending&&s.pending.kind==='exchange'?String(s.pending.deadline):'';if(k!==selKey){selKey=k;sel=new Set()}if(!(s.pending&&s.pending.kind==='action'&&s.pending.who===s.you))targeting=null;render()});
@@ -239,7 +242,8 @@ function nameOf(id){const p=S.players.find(x=>x.id===id);return p?esc(p.name):'?
 function render(){
  const ph=S?S.phase:null;
  $('home').hidden=!!S;$('lobby').hidden=ph!=='lobby';$('game').hidden=!(ph==='game'||ph==='over');
- $('topInfo').innerHTML=S?(ph==='lobby'?'':`Комната ${esc(S.code)} · в колоде ${S.deckCount}`):'';
+ $('topInfo').innerHTML=S?(ph==='lobby'?'':S.practice?`Пробная партия · в колоде ${S.deckCount}`:`Комната ${esc(S.code)} · в колоде ${S.deckCount}`):'';
+ $('leave').hidden=!S||(ph==='lobby'&&!S.practice);
  if(!S)return;
  if(ph==='lobby')return renderLobby();
  renderGame();
