@@ -74,7 +74,8 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 .link{display:flex;gap:10px}
 .plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .plist li{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#1a131e}
-.tag{font-size:13px;color:var(--gold)}
+.tag{font-size:13px;color:var(--gold);display:inline-flex;align-items:center;gap:8px}
+.rm{min-height:34px;padding:0 10px;font-size:13px}
 .lobby p{margin:0;color:var(--mut);text-align:center}
 </style>
 <section class="lobby" id="lobby" hidden>
@@ -83,6 +84,7 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 <div class="link"><input id="llink" readonly aria-label="Ссылка на комнату"><button class="btn" id="copy">Копировать</button></div>
 <h3 style="font-size:24px">Претенденты на трон</h3>
 <ul class="plist" id="plist"></ul>
+<button class="btn" id="addBot" hidden>+ Добавить бота</button>
 <button class="btn gold" id="startBtn">Начать партию</button>
 <p id="lhint"></p>
 </section>
@@ -241,6 +243,8 @@ socket.on('state',s=>{if(window.__sfx)window.__sfx.onState(S,s);S=s;offset=s.now
 socket.on('reveal',m=>{const v=$('rev');v.innerHTML=`<div class="rev">${card(m.role,0,m.v)}<p>${esc(m.name)}: ${m.truth?'это правда!':'блеф раскрыт!'}</p></div>`;v.hidden=false;clearTimeout(v._t);v._t=setTimeout(()=>v.hidden=true,1600)});
 $('copy').onclick=()=>{const i=$('llink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>$('copy').textContent='Скопировано',()=>document.execCommand&&document.execCommand('copy'))};
 $('startBtn').onclick=()=>socket.emit('start');
+$('addBot').onclick=()=>socket.emit('addBot');
+$('plist').onclick=e=>{const b=e.target.closest('button[data-rm]');if(b)socket.emit('removeBot',b.dataset.rm)};
 const act=m=>socket.emit('act',m);
 
 function nameOf(id){const p=S.players.find(x=>x.id===id);return p?esc(p.name):'?'}
@@ -257,9 +261,11 @@ function renderLobby(){
  const host=S.hostId===S.you,n=S.players.filter(p=>p.connected).length;
  $('lcode').textContent=S.code;
  $('llink').value=location.origin+'/?r='+S.code;
- $('plist').innerHTML=S.players.map(p=>`<li><span>${esc(p.name)}${p.id===S.you?' (ты)':''}</span>${p.id===S.hostId?'<span class="tag">создал комнату</span>':''}</li>`).join('');
+ $('plist').innerHTML=S.players.map(p=>`<li><span>${esc(p.name)}${p.id===S.you?' (ты)':''}</span>${p.id===S.hostId?'<span class="tag">создал комнату</span>':p.bot?`<span class="tag">бот${host?` <button class="btn ghost rm" data-rm="${esc(p.id)}" aria-label="Убрать бота ${esc(p.name)}">Убрать</button>`:''}</span>`:''}</li>`).join('');
+ $('addBot').hidden=!host||S.players.length>=6;
  $('startBtn').hidden=!host;$('startBtn').disabled=n<2;
- $('lhint').textContent=host?(n<2?'Нужно минимум 2 игрока. Кинь ссылку друзьям в Discord.':`Готово ${n} из 6. Можно начинать.`):'Ждём, пока создатель комнаты начнёт партию.';
+ const bots=S.players.filter(p=>p.bot).length;
+ $('lhint').textContent=host?(n<2?'Нужно минимум 2 игрока. Кинь ссылку друзьям в Discord или добавь бота.':`Готово ${n} из 6${bots?`, из них ботов: ${bots}`:''}. Можно начинать.`):'Ждём, пока создатель комнаты начнёт партию.';
 }
 function renderGame(){
  const me=S.players.find(p=>p.id===S.you),pd=S.pending;

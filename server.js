@@ -99,6 +99,7 @@ function view(room, me) {
         name: p.name,
         coins: p.coins,
         connected: p.connected,
+        bot: !!p.bot,
         inGame: p.cards.length > 0,
         alive: alive(p),
         cards: p.cards.map((c) => (p.id === me.id || c.dead ? { r: c.r, v: c.v, dead: c.dead } : { r: null, v: 0, dead: false })),
@@ -414,6 +415,22 @@ io.on('connection', (socket) => {
     const room = rooms.get(String((m && m.code) || '').toUpperCase().trim());
     if (!room) return cb({ err: 'Комната не найдена. Проверь код.' });
     cb(joinRoom(socket, room, cleanName(m && m.name), cleanToken(m && m.token)));
+  });
+
+  socket.on('addBot', () => {
+    const c = ctx();
+    if (!c || c.room.hostId !== c.p.id || c.room.phase !== 'lobby' || c.room.players.length >= MAX_PLAYERS) return;
+    const used = new Set(c.room.players.map((p) => p.name));
+    const name = shuffle(BOT_NAMES.slice()).find((n) => !used.has(n)) || 'Бот';
+    c.room.players.push({ id: rid(), token: rid(), name, bot: true, connected: true, socketId: null, coins: 0, cards: [] });
+    push(c.room);
+  });
+
+  socket.on('removeBot', (id) => {
+    const c = ctx();
+    if (!c || c.room.hostId !== c.p.id || c.room.phase !== 'lobby') return;
+    c.room.players = c.room.players.filter((p) => !(p.bot && p.id === id));
+    push(c.room);
   });
 
   socket.on('start', () => {
