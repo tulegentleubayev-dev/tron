@@ -10,7 +10,8 @@
 :root{color-scheme:dark;--bg:#0f0b12;--felt:#17111b;--ink:#e8dfd0;--mut:#a89c8c;--gold:#d9b46a;--line:#3e3122;--red:#c8504a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Alegreya,Georgia,serif;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Alegreya,Georgia,serif;zoom:var(--z,1)}
+html{background:var(--bg)}
 h1,h2,h3{font-family:'Cormorant SC',Georgia,serif;color:var(--gold);margin:0;line-height:1.05}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -206,6 +207,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const COIN='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#d9b46a" stroke="#8a6d3b"/><circle cx="8" cy="8" r="3.6" fill="none" stroke="#8a6d3b"/></svg>';
 const BACK='<div class="back"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M22 58l-4-26 16 13 16-21 16 21 16-13-4 26z" stroke="#d9b46a" stroke-width="4"/><path d="M50 10v66" stroke="#c8504a" stroke-width="5"/><path d="M40 76h20" stroke="#c8504a" stroke-width="5"/></svg></div>';
 const card=(r,dead)=>`<div class="card${dead?' dead':''}" style="--a:${R[r].c}"><img src="/img/${r}.jpg" alt=""><b>${R[r].s}</b></div>`;
+// Масштаб под размер экрана: базовый макет рассчитан на 1400×900
+const fit=()=>{const z=Math.max(1,Math.min(window.innerWidth/1400,window.innerHeight/900,2.2));document.documentElement.style.setProperty('--z',z.toFixed(3))};
+fit();window.addEventListener('resize',fit);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 let token=store.get('tok');if(!token){token=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('tok',token)}
