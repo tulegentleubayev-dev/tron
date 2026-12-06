@@ -83,9 +83,9 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 </section>
 
 <style>
-.game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:18px;align-items:start}
+.game{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr);gap:18px;align-items:start}
 @media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}}
-.opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .opp{background:var(--felt);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;transition:border-color .3s,box-shadow .3s;text-align:left}
 .opp.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px #d9b46a33}
 .opp.out{opacity:.45}
@@ -95,8 +95,8 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7bbf6a;margin-right:6px}
 .dot.off{background:#6b6158}
 .mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mini .card b{font-size:13px}
-.log{list-style:none;margin:14px 0 0;padding:12px 14px;background:#120d15;border:1px solid var(--line);border-radius:14px;height:min(440px,50vh);overflow-y:auto}
+.mini .card b{font-size:15px}
+.log{list-style:none;margin:14px 0 0;padding:12px 14px;background:#120d15;border:1px solid var(--line);border-radius:14px;height:300px;overflow-y:auto}
 .log li{padding:3px 0;border-bottom:1px solid #ffffff0a}
 .log li:first-child{color:#f3e6cf}
 .log .bad{color:#e08a80}.log .good{color:#b9d98c}
@@ -117,18 +117,18 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 .pbtns{display:flex;flex-wrap:wrap;gap:8px}.pbtns .btn{flex:1 1 140px}
 .bar{height:5px;border-radius:3px;background:#ffffff14;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gold);width:100%;transition:width .2s linear}
-.hand{display:grid;grid-template-columns:repeat(2,minmax(0,175px));justify-content:center;gap:14px}
+.hand{display:grid;grid-template-columns:repeat(2,minmax(0,240px));justify-content:center;gap:16px}
 .hand button{padding:0;border:0;background:none;border-radius:10px}
 .hand .pick .card{box-shadow:0 0 0 3px var(--red)}
-.hand .card b{font-size:19px;padding:24px 6px 8px}
-.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.act{min-height:62px;text-align:left;border-radius:12px;border:1px solid var(--line);background:#1d1621;padding:8px 12px;display:grid;gap:2px}
+.hand .card b{font-size:22px;padding:28px 6px 10px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.act{min-height:58px;text-align:left;border-radius:12px;border:1px solid var(--line);background:#1d1621;padding:8px 12px;display:grid;gap:2px}
 .act strong{font-family:'Cormorant SC',serif;font-size:19px;color:#f3e6cf;line-height:1}
 .act span{font-size:13px;color:var(--mut);line-height:1.25}
 .act i{font-style:normal;font-size:12px;color:var(--a)}
 .act:not(:disabled):hover{border-color:var(--gold)}
 .act:disabled{opacity:.33;cursor:default}
-.act.vote{grid-column:1/-1;border-color:#6b2a26}
+.act.vote{grid-column:span 2;border-color:#6b2a26}
 .picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .picks button{padding:3px;border:2px solid transparent;border-radius:12px;background:none}
 .picks button.sel{border-color:var(--gold)}
@@ -165,7 +165,7 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 <div class="rin">
 <div class="rhead"><h2 id="rt">Правила</h2><button class="btn" id="rulesClose">Закрыть</button></div>
 <div class="goal"><h3>Цель игры</h3><p>Король умер, не оставив наследника. Каждый из вас — претендент на трон.</p><p>Две твои закрытые карты — это <b>союзники при дворе</b>. Потерял обоих — ты выбыл из борьбы. Последний претендент, у которого остались союзники, получает корону.</p></div>
-<div class="rs"><h3>Твой ход</h3><p>Ходите по очереди по кругу. В свой ход делаешь <b>ровно одно действие</b> (взять Доход, Иностранную помощь или Налог, ограбить соперника, устранить его союзника, обменять карты или объявить Вотум недоверия). Потом ход переходит к следующему игроку. На ход даётся 45 секунд, иначе автоматически берётся Доход.</p></div>
+<div class="rs"><h3>Твой ход</h3><p>Ходите по очереди по кругу. В свой ход делаешь <b>ровно одно действие</b> (взять Доход, Иностранную помощь или Налог, ограбить соперника, устранить его союзника, обменять карты или объявить Вотум недоверия). Потом ход переходит к следующему игроку. На ход даётся минута, иначе автоматически берётся Доход.</p></div>
 <div class="rs"><h3>Откуда берётся золото</h3><p>Золото видно у каждого рядом с именем. В начале у всех по 2 монеты. Само по себе оно не прибавляется: получить его можно только своим действием.</p><ul>
 <li><b>Доход</b>: +1</li><li><b>Иностранная помощь</b>: +2</li><li><b>Налог</b> (роль Казначей): +3</li><li><b>Грабёж</b> (роль Разбойник): забрать 2 у соперника</li></ul>
 <p>Тратится золото на атаки: <b>Устранение</b> стоит 3, <b>Вотум недоверия</b> — 7.</p></div>
@@ -176,7 +176,7 @@ input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--l
 <div class="rs"><h3>Роли</h3><p>В колоде 5 ролей по 3 копии. Роль даёт особое действие или защиту.</p><div class="rs" id="rroles"></div></div>
 <div class="rs"><h3>Главное: блеф</h3>
 <p>Заявить можно <b>любую роль, даже если у тебя её нет</b>. Карты никто не видит.</p>
-<p>На любую заявку у всех есть 8 секунд, чтобы нажать <b>«Не верю!»</b>:</p><ul>
+<p>На любую заявку у всех есть 30 секунд, чтобы поспорить в Discord и нажать <b>«Не верю!»</b>. Не хватило времени — любой игрок может один раз нажать «+30 сек на спор». Если все нажали «Верю», игра идёт дальше сразу:</p><ul>
 <li class="ok">Соврал → лжец теряет карту, его действие отменяется.</li>
 <li class="no">Сказал правду → карту теряет тот, кто не поверил. Правдивый показывает карту и меняет её на новую из колоды.</li></ul>
 <p>Блок — это тоже заявка, его тоже можно проверить.</p></div>
@@ -207,7 +207,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COIN='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#d9b46a" stroke="#8a6d3b"/><circle cx="8" cy="8" r="3.6" fill="none" stroke="#8a6d3b"/></svg>';
 const BACK='<div class="back"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M22 58l-4-26 16 13 16-21 16 21 16-13-4 26z" stroke="#d9b46a" stroke-width="4"/><path d="M50 10v66" stroke="#c8504a" stroke-width="5"/><path d="M40 76h20" stroke="#c8504a" stroke-width="5"/></svg></div>';
-const card=(r,dead)=>`<div class="card${dead?' dead':''}" style="--a:${R[r].c}"><img src="/img/${r}.jpg" alt=""><b>${R[r].s}</b></div>`;
+const card=(r,dead,v=0)=>`<div class="card${dead?' dead':''}" style="--a:${R[r].c}"><img src="/img/${r}-${(+v||0)%3+1}.jpg" alt=""><b>${R[r].s}</b></div>`;
 // Масштаб под размер экрана: базовый макет рассчитан на 1400×900
 const fit=()=>{const z=Math.max(1,Math.min(window.innerWidth/1400,window.innerHeight/900,2.2));document.documentElement.style.setProperty('--z',z.toFixed(3))};
 fit();window.addEventListener('resize',fit);
@@ -233,7 +233,7 @@ $('leave').onclick=()=>{location.href='/'};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
 socket.on('connect',()=>{const code=joined||qp;if(code&&store.get('name'))socket.emit('join',{code,name:store.get('name'),token},r=>{if(r.ok)enter(r);else if(joined){joined=null;S=null;render()}})});
 socket.on('state',s=>{S=s;offset=s.now-Date.now();const k=s.pending&&s.pending.kind==='exchange'?String(s.pending.deadline):'';if(k!==selKey){selKey=k;sel=new Set()}if(!(s.pending&&s.pending.kind==='action'&&s.pending.who===s.you))targeting=null;render()});
-socket.on('reveal',m=>{const v=$('rev');v.innerHTML=`<div class="rev">${card(m.role)}<p>${esc(m.name)}: ${m.truth?'это правда!':'блеф раскрыт!'}</p></div>`;v.hidden=false;clearTimeout(v._t);v._t=setTimeout(()=>v.hidden=true,1600)});
+socket.on('reveal',m=>{const v=$('rev');v.innerHTML=`<div class="rev">${card(m.role,0,m.v)}<p>${esc(m.name)}: ${m.truth?'это правда!':'блеф раскрыт!'}</p></div>`;v.hidden=false;clearTimeout(v._t);v._t=setTimeout(()=>v.hidden=true,1600)});
 $('copy').onclick=()=>{const i=$('llink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>$('copy').textContent='Скопировано',()=>document.execCommand&&document.execCommand('copy'))};
 $('startBtn').onclick=()=>socket.emit('start');
 const act=m=>socket.emit('act',m);
@@ -259,44 +259,45 @@ function renderLobby(){
 function renderGame(){
  const me=S.players.find(p=>p.id===S.you),pd=S.pending;
  const others=S.players.filter(p=>p.id!==S.you&&p.inGame);
- $('opps').innerHTML=others.map(p=>{const pick=targeting&&p.alive;return `<${pick?'button':'div'} class="opp${S.cur===p.id&&S.phase==='game'?' on':''}${p.alive?'':' out'}${pick?' pickable':''}" data-id="${esc(p.id)}"><div class="oh"><span><span class="dot${p.connected?'':' off'}" title="${p.connected?'в сети':'не в сети'}"></span>${esc(p.name)}</span><span class="coins">${COIN}${p.coins}</span></div><div class="mini">${p.cards.map(c=>c.dead?card(c.r,1):BACK).join('')}</div></${pick?'button':'div'}>`}).join('');
+ $('opps').innerHTML=others.map(p=>{const pick=targeting&&p.alive;return `<${pick?'button':'div'} class="opp${S.cur===p.id&&S.phase==='game'?' on':''}${p.alive?'':' out'}${pick?' pickable':''}" data-id="${esc(p.id)}"><div class="oh"><span><span class="dot${p.connected?'':' off'}" title="${p.connected?'в сети':'не в сети'}"></span>${esc(p.name)}</span><span class="coins">${COIN}${p.coins}</span></div><div class="mini">${p.cards.map(c=>c.dead?card(c.r,1,c.v):BACK).join('')}</div></${pick?'button':'div'}>`}).join('');
  $('log').innerHTML=S.log.slice().reverse().map(l=>`<li class="${l.c}">${esc(l.t)}</li>`).join('');
  $('myCoins').innerHTML=COIN+(me?me.coins:0);
  $('me').classList.toggle('on',S.cur===S.you&&S.phase==='game');
  const losing=pd&&pd.kind==='lose'&&pd.who===S.you;
- $('hand').innerHTML=me&&me.inGame?me.cards.map((c,i)=>losing&&!c.dead?`<button class="pick" data-i="${i}" aria-label="Потерять: ${R[c.r].s}">${card(c.r)}</button>`:card(c.r,c.dead)).join(''):'<p class="sub">Ты присоединился после начала партии. Сыграешь в следующей.</p>';
+ $('hand').innerHTML=me&&me.inGame?me.cards.map((c,i)=>losing&&!c.dead?`<button class="pick" data-i="${i}" aria-label="Потерять: ${R[c.r].s}">${card(c.r,0,c.v)}</button>`:card(c.r,c.dead,c.v)).join(''):'<p class="sub">Ты присоединился после начала партии. Сыграешь в следующей.</p>';
  const myTurn=pd&&pd.kind==='action'&&pd.who===S.you,must=me&&me.coins>=10;
  $('acts').innerHTML=Object.entries(A).map(([k,a])=>{const ok=myTurn&&!targeting&&(!a.cost||me.coins>=a.cost)&&(!must||k==='vote');return `<button class="act${k==='vote'?' vote':''}" data-a="${k}" ${ok?'':'disabled'} style="--a:${a.role?R[a.role].c:'#a89c8c'}"><strong>${a.n}</strong><span>${a.d}</span>${a.role?`<i>заявить: ${R[a.role].s}</i>`:''}</button>`}).join('');
  renderPrompt(me,pd,must);
 }
 function renderPrompt(me,pd,must){
  const P=$('prompt');let h='',hot=true;
+ const more=pd&&pd.canMore?'<button class="btn ghost" data-x="more">+30 сек на спор</button>':'';
  const timer=pd?'<div class="bar"><i id="barI"></i></div>':'';
  if(S.phase==='over'){
   const host=S.hostId===S.you,w=S.winner;
   h=`<p class="q">${w===S.you?'Корона твоя! Да здравствует король!':`Да здравствует король ${nameOf(w)}!`}</p>${host?'<div class="pbtns"><button class="btn gold" id="again">Новая партия</button></div>':'<p class="sub">Ждём, пока создатель комнаты начнёт новую партию.</p>'}`;
  } else if(!pd){h='<p class="sub">…</p>';hot=false}
  else if(pd.kind==='action'){
-  if(pd.who===S.you){h=targeting?`<p class="q">${A[targeting].n}: выбери соперника слева</p><div class="pbtns"><button class="btn ghost" id="cancelT">Отмена</button></div>`:`<p class="q">Твой ход${must?': 10 золотых, Вотум недоверия обязателен':''}</p><p class="sub">Любую роль можно заявить, даже если её нет. Без выбора через 45 секунд возьмётся Доход.</p>`}
+  if(pd.who===S.you){h=targeting?`<p class="q">${A[targeting].n}: выбери соперника слева</p><div class="pbtns"><button class="btn ghost" id="cancelT">Отмена</button></div>`:`<p class="q">Твой ход${must?': 10 золотых, Вотум недоверия обязателен':''}</p><p class="sub">Любую роль можно заявить, даже если её нет. Без выбора через минуту возьмётся Доход.</p>`}
   else{h=`<p class="q">Ходит ${nameOf(pd.who)}</p>`;hot=false}
  } else if(pd.kind==='challenge'){
-  if(pd.canAct)h=`<p class="q">${esc(pd.text)}</p><p class="sub">Не поверишь и окажешься прав — карту теряет он. Ошибёшься — теряешь ты.</p><div class="pbtns"><button class="btn red" data-x="challenge">Не верю!</button><button class="btn ghost" data-x="pass">Верю</button></div>`;
-  else{h=pd.claimant===S.you?'<p class="q">Ждём, поверят ли тебе…</p>':`<p class="q">${esc(pd.text)}</p><p class="sub">Ждём ответа остальных…</p>`;hot=false}
+  if(pd.canAct)h=`<p class="q">${esc(pd.text)}</p><p class="sub">Не поверишь и окажешься прав — карту теряет он. Ошибёшься — теряешь ты.</p><div class="pbtns"><button class="btn red" data-x="challenge">Не верю!</button><button class="btn ghost" data-x="pass">Верю</button>${more}</div>`;
+  else{h=(pd.claimant===S.you?'<p class="q">Ждём, поверят ли тебе…</p><p class="sub">Убеждай их в Discord!</p>':`<p class="q">${esc(pd.text)}</p><p class="sub">Ждём ответа остальных…</p>`)+(more?`<div class="pbtns">${more}</div>`:'');hot=false}
  } else if(pd.kind==='block'){
-  if(pd.canAct)h=`<p class="q">${esc(pd.text)}</p><p class="sub">Можно заблокировать, заявив роль. Блок тоже могут проверить.</p><div class="pbtns">${pd.roles.map(r=>`<button class="btn gold" data-b="${r}">Блок: я ${R[r].s}</button>`).join('')}<button class="btn ghost" data-x="pass">Пропустить</button></div>`;
-  else{h=`<p class="q">${esc(pd.text)}</p><p class="sub">Ждём, заблокирует ли ${pd.waitingOn.map(nameOf).join(', ')}…</p>`;hot=false}
+  if(pd.canAct)h=`<p class="q">${esc(pd.text)}</p><p class="sub">Можно заблокировать, заявив роль. Блок тоже могут проверить.</p><div class="pbtns">${pd.roles.map(r=>`<button class="btn gold" data-b="${r}">Блок: я ${R[r].s}</button>`).join('')}<button class="btn ghost" data-x="pass">Пропустить</button>${more}</div>`;
+  else{h=`<p class="q">${esc(pd.text)}</p><p class="sub">Ждём, заблокирует ли ${pd.waitingOn.map(nameOf).join(', ')}…</p>`+(more?`<div class="pbtns">${more}</div>`:'');hot=false}
  } else if(pd.kind==='lose'){
   if(pd.who===S.you)h=`<p class="q">${esc(pd.reason||'Ты теряешь союзника')}</p><p class="sub">Нажми на карту ниже, которую сбросишь.</p>`;
   else{h=`<p class="q">${nameOf(pd.who)} выбирает, какого союзника потерять…</p>`;hot=false}
  } else if(pd.kind==='exchange'){
-  if(pd.who===S.you&&pd.pool)h=`<p class="q">Обмен: оставь ${pd.keep===1?'1 карту':pd.keep+' карты'}</p><div class="picks">${pd.pool.map((r,i)=>`<button class="${sel.has(i)?'sel':''}" data-p="${i}" aria-pressed="${sel.has(i)}">${card(r)}</button>`).join('')}</div><div class="pbtns"><button class="btn gold" id="exOk" ${sel.size===pd.keep?'':'disabled'}>Готово</button></div>`;
+  if(pd.who===S.you&&pd.pool)h=`<p class="q">Обмен: оставь ${pd.keep===1?'1 карту':pd.keep+' карты'}</p><div class="picks">${pd.pool.map((x,i)=>`<button class="${sel.has(i)?'sel':''}" data-p="${i}" aria-pressed="${sel.has(i)}">${card(x.r,0,x.v)}</button>`).join('')}</div><div class="pbtns"><button class="btn gold" id="exOk" ${sel.size===pd.keep?'':'disabled'}>Готово</button></div>`;
   else{h=`<p class="q">${nameOf(pd.who)} обменивается с колодой…</p>`;hot=false}
  }
  P.className='prompt'+(hot?'':' calm');
  P.innerHTML=h+(S.phase==='game'?timer:'');
  tick();
 }
-function tick(){const i=$('barI');if(!i||!S||!S.pending)return;const left=S.pending.deadline-(Date.now()+offset);const total={action:45000,challenge:8000,block:10000,lose:20000,exchange:30000}[S.pending.kind]||10000;i.style.width=Math.max(0,Math.min(100,left/total*100))+'%'}
+function tick(){const i=$('barI');if(!i||!S||!S.pending)return;const left=S.pending.deadline-(Date.now()+offset);const total=S.pending.total||15000;i.style.width=Math.max(0,Math.min(100,left/total*100))+'%'}
 setInterval(tick,200);
 
 $('acts').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(A[a].tgt){targeting=a;render()}else act({type:'action',a})};

@@ -66,4 +66,4 @@ npm start
 - `server.js` — сервер и все правила игры
 - `public/index.html` — всё, что видят игроки
 - `public/img/` — портреты карт. Чтобы заменить портрет, положи новую картинку с тем же именем
-  (`treasurer.jpg`, `assassin.jpg`, `bandit.jpg`, `mage.jpg`, `paladin.jpg`)
+  (у каждой роли три варианта: `treasurer-1.jpg` … `treasurer-3.jpg`, так же для `assassin`, `bandit`, `mage`, `paladin`)

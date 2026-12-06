@@ -29,7 +29,7 @@ const ACTIONS = {
   vote: { n: 'Вотум недоверия', cost: 7, tgt: true },
 };
 // Сколько секунд даётся на решение
-const T = { action: 45000, away: 3000, challenge: 8000, block: 10000, lose: 20000, exchange: 30000 };
+const T = { action: 60000, away: 3000, challenge: 30000, block: 30000, lose: 25000, exchange: 40000, more: 30000 };
 const MAX_PLAYERS = 6;
 
 const rooms = new Map();
@@ -62,7 +62,8 @@ function view(room, me) {
   const pd = room.pending;
   let pending = null;
   if (pd) {
-    pending = { kind: pd.kind, deadline: pd.deadline, who: pd.who || null };
+    pending = { kind: pd.kind, deadline: pd.deadline, total: pd.total, who: pd.who || null,
+      canMore: (pd.kind === 'challenge' || pd.kind === 'block') && me.cards.length > 0 && alive(me) && !pd.extended.includes(me.id) };
     if (pd.kind === 'challenge') {
       Object.assign(pending, {
         claimant: pd.claimant, role: pd.role, text: pd.text,
@@ -100,7 +101,7 @@ function view(room, me) {
         connected: p.connected,
         inGame: p.cards.length > 0,
         alive: alive(p),
-        cards: p.cards.map((c) => (p.id === me.id || c.dead ? { r: c.r, dead: c.dead } : { r: null, dead: false })),
+        cards: p.cards.map((c) => (p.id === me.id || c.dead ? { r: c.r, v: c.v, dead: c.dead } : { r: null, v: 0, dead: false })),
       })),
     log: room.log.slice(-60),
     pending,
@@ -119,7 +120,8 @@ function log(room, t, c = '') {
 function wait(room, pending, ms, onTimeout) {
   return new Promise((res) => {
     clearTimeout(room.timer);
-    room.pending = { ...pending, deadline: Date.now() + ms };
+    room.pending = { ...pending, deadline: Date.now() + ms, total: ms, extended: [] };
+    room.onTimeout = onTimeout;
     room.resolve = (v) => {
       clearTimeout(room.timer);
       room.pending = null;
@@ -176,7 +178,7 @@ function botsRespond(room) {
     room.resolve(p.cards.indexOf(c));
   });
   else if (pd.kind === 'exchange' && bot(pd.who)) later(900, () => {
-    room.resolve(pd.pool.map((r, i) => i).sort((x, y) => PRIO[pd.pool[y]] - PRIO[pd.pool[x]]).slice(0, pd.keep));
+    room.resolve(pd.pool.map((r, i) => i).sort((x, y) => PRIO[pd.pool[y].r] - PRIO[pd.pool[x].r]).slice(0, pd.keep));
   });
   else if (pd.kind === 'challenge' || pd.kind === 'block') {
     for (const id of pd.eligible) {
@@ -225,11 +227,11 @@ async function resolveChallenge(room, claimant, role, challenger) {
   await sleep(700);
   const c = live(claimant).find((x) => x.r === role);
   if (c) {
-    io.to(room.code).emit('reveal', { name: claimant.name, role, truth: true });
+    io.to(room.code).emit('reveal', { name: claimant.name, role, v: c.v, truth: true });
     log(room, `${claimant.name} показывает карту: ${ROLES[role]}. Это правда!`, 'good');
-    room.deck.push(c.r);
+    room.deck.push({ r: c.r, v: c.v });
     shuffle(room.deck);
-    c.r = room.deck.pop();
+    Object.assign(c, room.deck.pop());
     push(room);
     await sleep(1600);
     await loseCard(room, challenger, 'Ты не поверил, а это была правда');
@@ -307,14 +309,14 @@ async function turn(room, p) {
   else if (a === 'assassinate') await loseCard(room, t, 'Убийца добрался до твоего союзника');
   else if (a === 'exchange') {
     const l = live(p);
-    const pool = [...l.map((c) => c.r), room.deck.pop(), room.deck.pop()];
+    const pool = [...l.map((c) => ({ r: c.r, v: c.v })), room.deck.pop(), room.deck.pop()];
     const def = l.map((_, i) => i);
     let picks = await wait(room, { kind: 'exchange', who: p.id, pool, keep: l.length },
       p.connected ? T.exchange : T.away, () => def);
     const ok = Array.isArray(picks) && picks.length === l.length && new Set(picks).size === picks.length &&
       picks.every((i) => Number.isInteger(i) && i >= 0 && i < pool.length);
     if (!ok) picks = def;
-    picks.forEach((pi, j) => (l[j].r = pool[pi]));
+    picks.forEach((pi, j) => Object.assign(l[j], pool[pi]));
     pool.forEach((r, i) => { if (!picks.includes(i)) room.deck.push(r); });
     shuffle(room.deck);
     log(room, `${p.name} обменивается с колодой`);
@@ -326,10 +328,10 @@ async function runGame(room) {
   room.phase = 'game';
   room.winner = null;
   room.log = [];
-  room.deck = shuffle(Object.keys(ROLES).flatMap((r) => [r, r, r]));
+  room.deck = shuffle(Object.keys(ROLES).flatMap((r) => [0, 1, 2].map((v) => ({ r, v }))));
   for (const p of room.players) {
     p.coins = 2;
-    p.cards = [{ r: room.deck.pop(), dead: false }, { r: room.deck.pop(), dead: false }];
+    p.cards = [{ ...room.deck.pop(), dead: false }, { ...room.deck.pop(), dead: false }];
   }
   room.order = shuffle(room.players.map((p) => p.id));
   room.cur = 0;
@@ -462,6 +464,18 @@ io.on('connection', (socket) => {
         if (!ACTIONS[pd.action].blk.includes(m.role)) return;
         room.resolve({ id: p.id, role: m.role });
         break;
+      case 'more': {
+        if ((pd.kind !== 'challenge' && pd.kind !== 'block') || !alive(p) || pd.extended.includes(p.id)) return;
+        pd.extended.push(p.id);
+        pd.deadline += T.more;
+        pd.total += T.more;
+        clearTimeout(room.timer);
+        const fn = room.onTimeout;
+        room.timer = setTimeout(() => room.resolve && room.resolve(fn()), pd.deadline - Date.now());
+        log(room, `${p.name} просит ещё 30 секунд на спор`);
+        push(room);
+        break;
+      }
       case 'lose':
         if (pd.kind !== 'lose' || pd.who !== p.id) return;
         if (!Number.isInteger(m.i) || !p.cards[m.i] || p.cards[m.i].dead) return;
