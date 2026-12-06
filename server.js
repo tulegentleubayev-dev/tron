@@ -89,6 +89,7 @@ function view(room, me) {
     cur: room.cur != null && room.order ? room.order[room.cur] : null,
     deckCount: room.deck ? room.deck.length : 0,
     winner: room.winner || null,
+    practice: !!room.practice,
     now: Date.now(),
     players: (room.order ? room.order.map((id) => byId(room, id)).filter(Boolean) : room.players)
       .concat(room.order ? room.players.filter((p) => !room.order.includes(p.id)) : [])
@@ -127,7 +128,70 @@ function wait(room, pending, ms, onTimeout) {
     };
     room.timer = setTimeout(() => room.resolve && room.resolve(onTimeout()), ms);
     push(room);
+    botsRespond(room);
   });
+}
+
+// ---------- Боты для пробной партии ----------
+const BOT_NAMES = ['Лорд Морн', 'Леди Вейл', 'Брат Ульрих', 'Старый Гарт', 'Сестра Ирма'];
+const PRIO = { assassin: 5, treasurer: 4, paladin: 3, bandit: 2, mage: 1 };
+const has = (p, r) => live(p).some((c) => c.r === r);
+const chance = (x) => Math.random() < x;
+
+function botAct(room, p) {
+  const opps = alivePlayers(room).filter((o) => o !== p)
+    .sort((a, b) => live(b).length - live(a).length || b.coins - a.coins);
+  const top = opps[0];
+  if (p.coins >= 10 || (p.coins >= 7 && chance(0.85))) return { a: 'vote', t: top.id };
+  if (p.coins >= 3 && (has(p, 'assassin') || chance(0.12))) return { a: 'assassinate', t: (chance(0.6) ? top : pick(opps)).id };
+  if (has(p, 'treasurer') || chance(0.2)) return { a: 'tax' };
+  const rich = opps.slice().sort((a, b) => b.coins - a.coins)[0];
+  if (rich.coins >= 2 && (has(p, 'bandit') || chance(0.12))) return { a: 'steal', t: rich.id };
+  if (has(p, 'mage') && chance(0.4)) return { a: 'exchange' };
+  return { a: chance(0.45) ? 'aid' : 'income' };
+}
+function botChallenges(room, o, pd) {
+  const k = live(o).filter((c) => c.r === pd.role).length;
+  let x = k >= 2 ? 0.75 : 0.1 + 0.2 * k;
+  if (pd.targetId === o.id && pd.action === 'assassinate' && live(o).length === 1) x = has(o, 'paladin') ? 0 : 0.55;
+  else if (live(o).length === 1) x *= 0.5;
+  return chance(x);
+}
+function botBlocks(room, o, pd) {
+  const rs = ACTIONS[pd.action].blk;
+  const own = rs.find((r) => has(o, r));
+  if (own) return own;
+  const x = pd.action === 'assassinate' ? (live(o).length === 1 ? 0.65 : 0.3) : pd.action === 'steal' ? 0.2 : 0.07;
+  return chance(x) ? pick(rs) : null;
+}
+function botsRespond(room) {
+  const pd = room.pending;
+  if (!pd) return;
+  const later = (ms, fn) => setTimeout(() => { if (room.pending === pd && room.resolve) fn(); }, ms);
+  const bot = (id) => { const p = byId(room, id); return p && p.bot ? p : null; };
+  if (pd.kind === 'action' && bot(pd.who)) later(1100, () => room.resolve(botAct(room, bot(pd.who))));
+  else if (pd.kind === 'lose' && bot(pd.who)) later(700, () => {
+    const p = bot(pd.who);
+    const c = live(p).sort((a, b) => PRIO[a.r] - PRIO[b.r])[0];
+    room.resolve(p.cards.indexOf(c));
+  });
+  else if (pd.kind === 'exchange' && bot(pd.who)) later(900, () => {
+    room.resolve(pd.pool.map((r, i) => i).sort((x, y) => PRIO[pd.pool[y]] - PRIO[pd.pool[x]]).slice(0, pd.keep));
+  });
+  else if (pd.kind === 'challenge' || pd.kind === 'block') {
+    for (const id of pd.eligible) {
+      const o = bot(id);
+      if (!o) continue;
+      later(500 + Math.random() * 1500, () => {
+        if (pd.passed.includes(id)) return;
+        if (pd.kind === 'challenge' && botChallenges(room, o, pd)) return room.resolve(id);
+        if (pd.kind === 'block') { const r = botBlocks(room, o, pd); if (r) return room.resolve({ id, role: r }); }
+        pd.passed.push(id);
+        if (pd.passed.length >= pd.eligible.length) room.resolve(null);
+        else push(room);
+      });
+    }
+  }
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -147,10 +211,10 @@ async function loseCard(room, p, reason) {
   await sleep(600);
 }
 
-async function askChallenge(room, claimant, role, text) {
+async function askChallenge(room, claimant, role, text, action = null, target = null) {
   const eligible = alivePlayers(room).filter((p) => p !== claimant && p.connected).map((p) => p.id);
   if (!eligible.length) return null;
-  const id = await wait(room, { kind: 'challenge', claimant: claimant.id, role, text, eligible, passed: [] },
+  const id = await wait(room, { kind: 'challenge', claimant: claimant.id, role, text, eligible, passed: [], action, targetId: target ? target.id : null },
     T.challenge, () => null);
   return id ? byId(room, id) : null;
 }
@@ -208,7 +272,7 @@ async function turn(room, p) {
 
   const what = `${p.name}: ${X.n}${t ? ' → ' + t.name : ''}`;
   if (X.role) {
-    const ch = await askChallenge(room, p, X.role, `${what}. Заявляет, что он ${ROLES[X.role]}.`);
+    const ch = await askChallenge(room, p, X.role, `${what}. Заявляет, что он ${ROLES[X.role]}.`, a, t);
     if (ch && !(await resolveChallenge(room, p, X.role, ch))) {
       if (a === 'assassinate') p.coins += 3;
       log(room, `Действие «${X.n}» отменено`);
@@ -222,7 +286,7 @@ async function turn(room, p) {
     if (b) {
       log(room, `${b.p.name} блокирует (заявляет: ${ROLES[b.r]})`);
       push(room);
-      const ch = await askChallenge(room, b.p, b.r, `${b.p.name} блокирует «${X.n}», заявляя, что он ${ROLES[b.r]}.`);
+      const ch = await askChallenge(room, b.p, b.r, `${b.p.name} блокирует «${X.n}», заявляя, что он ${ROLES[b.r]}.`, 'block', p);
       if (!ch || (await resolveChallenge(room, b.p, b.r, ch))) {
         log(room, `Действие «${X.n}» отменено`);
         return;
@@ -326,6 +390,20 @@ io.on('connection', (socket) => {
     cb(joinRoom(socket, room, cleanName(m && m.name), cleanToken(m && m.token)));
   });
 
+  socket.on('practice', (m, cb) => {
+    if (typeof cb !== 'function') return;
+    const code = newCode();
+    const room = { code, players: [], phase: 'lobby', log: [], hostId: null, lastActive: Date.now(), practice: true };
+    rooms.set(code, room);
+    const res = joinRoom(socket, room, cleanName(m && m.name), cleanToken(m && m.token));
+    const n = Math.min(5, Math.max(1, Number(m && m.bots) || 3));
+    for (const name of shuffle(BOT_NAMES.slice()).slice(0, n)) {
+      room.players.push({ id: rid(), token: rid(), name, bot: true, connected: true, socketId: null, coins: 0, cards: [] });
+    }
+    cb(res);
+    runGame(room).catch((e) => { console.error(e); room.phase = 'over'; push(room); });
+  });
+
   socket.on('join', (m, cb) => {
     if (typeof cb !== 'function') return;
     const room = rooms.get(String((m && m.code) || '').toUpperCase().trim());
@@ -406,10 +484,21 @@ io.on('connection', (socket) => {
       room.players = room.players.filter((x) => x !== p);
       if (room.hostId === p.id) room.hostId = room.players[0] ? room.players[0].id : null;
     }
-    if (!room.players.length) {
+    if (!room.players.some((x) => !x.bot)) {
       room.dead = true;
+      clearTimeout(room.timer);
+      if (room.resolve) room.resolve(null);
       rooms.delete(room.code);
       return;
+    }
+    if (room.practice && !room.players.some((x) => !x.bot && x.connected)) {
+      setTimeout(() => {
+        if (room.players.some((x) => !x.bot && x.connected)) return;
+        room.dead = true;
+        clearTimeout(room.timer);
+        if (room.resolve) room.resolve(null);
+        rooms.delete(room.code);
+      }, 2 * 60 * 1000);
     }
     push(room);
   });
@@ -419,7 +508,7 @@ io.on('connection', (socket) => {
 setInterval(() => {
   const now = Date.now();
   for (const room of rooms.values()) {
-    if (!room.players.some((p) => p.connected) && now - room.lastActive > 20 * 60 * 1000) {
+    if (!room.players.some((p) => p.connected && !p.bot) && now - room.lastActive > 20 * 60 * 1000) {
       room.dead = true;
       clearTimeout(room.timer);
       if (room.resolve) room.resolve(null);
