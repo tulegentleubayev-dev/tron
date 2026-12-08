@@ -7,372 +7,588 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Alegreya:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f0b12;--felt:#17111b;--ink:#e8dfd0;--mut:#a89c8c;--gold:#d9b46a;--line:#3e3122;--red:#c8504a}
-*{box-sizing:border-box;min-width:0}
+:root{--ink:#efe4cf;--mut:#b9ab94;--gold:#e2c27a;--brass:#b8913e;--red:#c8453b}
+*{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Alegreya,Georgia,serif;zoom:var(--z,1)}
-html{background:var(--bg)}
-h1,h2,h3{font-family:'Cormorant SC',Georgia,serif;color:var(--gold);margin:0;line-height:1.05}
+html,body{margin:0;height:100%;background:#0b0908;overflow:hidden}
+body{color:var(--ink);font:16px/1.45 Alegreya,Georgia,serif}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#1f1724}
+h1,h2,h3{margin:0;font-family:'Cormorant SC',Georgia,serif;color:var(--gold);line-height:1.05}
+#stage{position:fixed;left:50%;top:50%;width:1440px;height:900px;transform-origin:50% 50%;overflow:hidden;background:#0c0a09}
+.scr{position:absolute;inset:0}
+.cover{position:absolute;left:-80px;top:0;width:1600px;height:900px;background-size:cover;background-position:center}
+.plq{background:url(/ui/plate.jpg) center/100% 100% no-repeat}
+.cb{background:url(/ui/back.jpg) center/cover no-repeat;border:1px solid #6b5330;border-radius:6px}
+.btn{height:46px;padding:0 18px;border-radius:8px;border:1px solid #6b5330;background:rgba(24,16,12,.88);color:#e6d7bc;font:600 16px Alegreya,serif}
 .btn:hover:not(:disabled){border-color:var(--gold)}
 .btn:disabled{opacity:.4;cursor:default}
-.btn.gold{border-color:var(--gold);background:#3a2a12;color:#f3dca5;font-weight:600}
-.btn.red{border-color:var(--red);background:#3a1714;color:#ffd6d0;font-weight:600}
-.btn.ghost{background:transparent}
-input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#120d15;font-size:17px;width:100%}
-.wrap{max-width:1280px;margin:0 auto;padding:18px 20px 40px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.top h1{font-size:34px}
-.tr{display:flex;gap:10px;align-items:center;color:var(--mut)}
-.coins{display:inline-flex;align-items:center;gap:5px;color:#f0cf7f;white-space:nowrap;font-weight:600}
-.coins svg{width:18px;height:18px}
-.card{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid var(--a,#8a6d3b);background:#000}
-.card img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
-.card b{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;font:700 15px/1.1 'Cormorant SC',serif;text-align:center;color:#fff;background:linear-gradient(transparent,#000d)}
-.card.dead{filter:grayscale(1) brightness(.4)}
-.card.dead::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 47%,var(--red) 48% 52%,transparent 53%)}
-.back{aspect-ratio:3/4;border-radius:10px;border:1.5px solid #8a6d3b;background:radial-gradient(circle at 50% 45%,#2a1d2e,#120d15 70%);display:grid;place-items:center}
-.back svg{width:46%;opacity:.85}
-.mus{display:flex;align-items:center;gap:8px}
-#musBtn,#sfxBtn{display:inline-flex;align-items:center;gap:8px}
-#sfxBtn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
-#musBtn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
-#musVol{width:90px;min-height:auto;padding:0;accent-color:#d9b46a;background:none;border:0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn.gold{border-color:#d9b46a;background:linear-gradient(#5a3f16,#3a280c);color:#fbe7b5;font:700 20px 'Cormorant SC',serif}
+.btn.red{border-color:var(--red);background:linear-gradient(#5a1d18,#3a110e);color:#ffe1db;font:700 19px 'Cormorant SC',serif}
+.btn.ghost{background:rgba(20,14,12,.6)}
+.inp{height:48px;padding:0 16px;border-radius:8px;border:1px solid #6b5330;background:rgba(18,12,10,.88);color:#f3e6cf;font:600 17px Alegreya,serif;width:100%}
+.round{width:42px;height:42px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid #8a6d3b;background:rgba(20,14,12,.8);color:var(--gold)}
+.round[aria-pressed=false]{opacity:.5}
+.tsh{text-shadow:0 2px 4px #000}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="top"><h1>Трон мёртвого короля</h1><div class="tr"><span id="topInfo"></span><button class="btn ghost" id="leave" hidden>Выйти</button><div class="mus"><button class="btn ghost" id="musBtn" aria-pressed="false" title="Фоновая музыка"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span id="musTxt">Музыка</span></button><input type="range" id="musVol" min="0" max="100" aria-label="Громкость музыки"></div><button class="btn ghost" id="sfxBtn" aria-pressed="true" title="Звуки событий"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="sfxTxt">Звуки</span></button><button class="btn ghost" id="rulesBtn">Правила</button></div></div>
+<div id="stage">
 
+<!-- ======== Стартовый экран ======== -->
 <style>
-.home{max-width:520px;margin:30px auto;background:var(--felt);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:18px}
-.home p{margin:0;color:var(--mut)}
-.gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.gal .card b{font-size:12px}
-.row{display:flex;gap:10px}
-.or{text-align:center;color:var(--mut);font-size:14px}
-.err{color:#e08a80;min-height:1.4em;margin:0}
+.home-col{position:absolute;left:110px;top:120px;width:470px;display:flex;flex-direction:column;gap:24px}
+.home-col h1{font-size:76px;line-height:.98;color:#e6c47c;text-shadow:0 4px 18px rgba(0,0,0,.8)}
+.home-col p{margin:0;font-size:19px;line-height:1.5;color:#d6c8ae;max-width:420px}
+.ems{display:flex;gap:10px}.ems img{width:46px;height:46px}
+.form{display:flex;flex-direction:column;gap:12px;width:420px}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--mut)}
+.err{min-height:22px;margin:0;color:#f08a80}
+.shade-l{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,6,6,.94) 0%,rgba(8,6,6,.82) 32%,rgba(8,6,6,.2) 58%,rgba(8,6,6,0) 75%)}
 </style>
-<section class="home" id="home">
-<div class="gal" id="gal"></div>
-<p>Король умер, не оставив наследника. Собери друзей в Discord, создай комнату и кинь им ссылку.</p>
-<label>Твоё имя<input id="name" maxlength="16" autocomplete="nickname" placeholder="Например, Раим"></label>
-<button class="btn gold" id="create">Создать комнату</button>
+<section class="scr" id="home">
+<div class="cover" style="background-image:url(/ui/throne.jpg)"></div>
+<div class="shade-l"></div>
+<div class="home-col">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h1>Трон мёртвого короля</h1>
+<p>Король умер, не оставив наследника. Блефуй, плати, предавай — корону получит последний, у кого остались союзники.</p>
+</div>
+<div class="ems"><img src="/ui/em-treasurer.png" alt="Казначей"><img src="/ui/em-assassin.png" alt="Убийца"><img src="/ui/em-bandit.png" alt="Разбойник"><img src="/ui/em-mage.png" alt="Маг"><img src="/ui/em-paladin.png" alt="Паладин"></div>
+<div class="form">
+<label>Твоё имя<input class="inp" id="name" maxlength="16" autocomplete="nickname" placeholder="Например, Раим"></label>
+<button class="btn gold" id="create" style="height:54px;font-size:22px">Создать комнату</button>
 <button class="btn" id="practice">Пробная партия с ботами</button>
-<div class="or">или войти по коду</div>
-<div class="row"><input id="code" maxlength="4" placeholder="КОД" style="text-transform:uppercase;letter-spacing:4px"><button class="btn" id="join">Войти</button></div>
+<div style="display:flex;gap:10px"><input class="inp" id="code" maxlength="4" placeholder="Код комнаты" aria-label="Код комнаты" style="letter-spacing:3px;text-transform:uppercase"><button class="btn" id="join" style="width:110px">Войти</button></div>
 <p class="err" id="err" role="alert"></p>
+</div>
+</div>
 </section>
 
+<!-- ======== Лобби ======== -->
 <style>
-.lobby{max-width:620px;margin:20px auto;background:var(--felt);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:18px}
-.lobby .code{font:700 56px/1 'Cormorant SC',serif;color:var(--gold);letter-spacing:10px;text-align:center}
-.link{display:flex;gap:10px}
-.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.plist li{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#1a131e}
-.tag{font-size:13px;color:var(--gold);display:inline-flex;align-items:center;gap:8px}
-.rm{min-height:34px;padding:0 10px;font-size:13px}
-.lobby p{margin:0;color:var(--mut);text-align:center}
+.lob{position:absolute;left:110px;top:90px;width:520px;display:flex;flex-direction:column;gap:16px;padding:28px;border-radius:12px;background:rgba(14,10,8,.88);border:1px solid #6b5330;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lob .code{font:700 60px/1 'Cormorant SC',serif;color:var(--gold);letter-spacing:12px}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.plist li{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.plist .nm{font:700 19px 'Cormorant SC',serif;color:#f3e6cf;text-shadow:0 2px 3px #000}
+.tag{font-size:14px;font-style:italic;color:var(--gold);display:flex;align-items:center;gap:8px;text-shadow:0 1px 2px #000}
+.rm{height:32px;padding:0 10px;font-size:14px}
 </style>
-<section class="lobby" id="lobby" hidden>
-<p>Код комнаты</p>
+<section class="scr" id="lobby" hidden>
+<div class="cover" style="background-image:url(/ui/throne.jpg)"></div>
+<div class="shade-l"></div>
+<div class="lob">
+<div style="font-size:15px;color:var(--mut)">Код комнаты</div>
 <div class="code" id="lcode"></div>
-<div class="link"><input id="llink" readonly aria-label="Ссылка на комнату"><button class="btn" id="copy">Копировать</button></div>
-<h3 style="font-size:24px">Претенденты на трон</h3>
+<div style="display:flex;gap:10px"><input class="inp" id="llink" readonly aria-label="Ссылка на комнату"><button class="btn" id="copy">Копировать</button></div>
+<h2 style="font-size:26px">Претенденты на трон</h2>
 <ul class="plist" id="plist"></ul>
-<button class="btn" id="addBot" hidden>+ Добавить бота</button>
-<button class="btn gold" id="startBtn">Начать партию</button>
-<p id="lhint"></p>
+<button class="btn" id="addBot" hidden>Добавить бота</button>
+<button class="btn gold" id="startBtn" style="height:54px">Начать партию</button>
+<p id="lhint" style="margin:0;color:var(--mut);font-size:15px"></p>
+</div>
 </section>
 
+<!-- ======== Стол ======== -->
 <style>
-.game{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr);gap:18px;align-items:start}
-@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}}
-.opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.opp{background:var(--felt);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;transition:border-color .3s,box-shadow .3s;text-align:left}
-.opp.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px #d9b46a33}
-.opp.out{opacity:.45}
-.opp.pickable{cursor:pointer;border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
-.opp.pickable:hover{background:#2a1517}
-.oh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7bbf6a;margin-right:6px}
-.dot.off{background:#6b6158}
-.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mini .card b{font-size:15px}
-.log{list-style:none;margin:14px 0 0;padding:12px 14px;background:#120d15;border:1px solid var(--line);border-radius:14px;height:300px;overflow-y:auto}
-.log li{padding:3px 0;border-bottom:1px solid #ffffff0a}
-.log li:first-child{color:#f3e6cf}
-.log .bad{color:#e08a80}.log .good{color:#b9d98c}
+.glow{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,84,.3),rgba(255,176,84,0) 65%);mix-blend-mode:screen;animation:flick 3.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes flick{0%{opacity:.75;transform:scale(1)}40%{opacity:1;transform:scale(1.04)}70%{opacity:.85;transform:scale(.98)}100%{opacity:1;transform:scale(1.02)}}
+.vign{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.dust{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 6px #ffb35c;opacity:0;animation:dust 9s linear infinite;pointer-events:none}
+@keyframes dust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.8}85%{opacity:.6}100%{opacity:0;transform:translate(40px,-220px)}}
+.topbar{position:absolute;left:26px;top:12px}
+.topbar h1{font-size:28px;color:var(--gold);text-shadow:0 2px 6px #000}
+.topbar div{font-size:14px;color:var(--mut);text-shadow:0 1px 3px #000;margin-top:4px}
+.tools{position:absolute;right:24px;top:12px;display:flex;gap:8px;align-items:center;z-index:30}
+.tools input[type=range]{width:80px;accent-color:#d9b46a}
+.seat{position:absolute;left:0;top:0;width:0;height:0}
+.plate{position:absolute;width:204px;height:50px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:10px;transition:box-shadow .4s,filter .6s}
+.plate .nm{font:700 19px/1 'Cormorant SC',serif;color:#efe4cf;text-shadow:0 2px 3px #000;max-width:138px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.plate .cn{display:flex;align-items:center;gap:3px;font:700 17px/1 'Cormorant SC',serif;color:#f0cf7f;text-shadow:0 2px 3px #000}
+.plate .cn img{width:16px;height:15px}
+.plate.on{box-shadow:0 0 0 2px #e9c46a,0 0 26px rgba(233,196,106,.65)}
+.plate.on .nm{color:#f6dfa4}
+.plate.tgt{box-shadow:0 0 0 2px var(--red),0 0 22px rgba(200,69,59,.6)}
+.plate.out{filter:grayscale(1) brightness(.45)}
+.plate .off{position:absolute;right:6px;top:5px;width:8px;height:8px;border-radius:50%;background:#7b7066}
+.seat .lbl{position:absolute;width:120px;text-align:center;font:italic 14px/1 Alegreya,serif;text-shadow:0 1px 3px #000}
+.mini{position:absolute;width:46px;height:62px;border-radius:6px;box-shadow:0 4px 8px rgba(0,0,0,.6);transition:transform .3s}
+.mini.dead{overflow:hidden;border:1px solid #5a5048}
+.mini.dead img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) brightness(.45) sepia(.3)}
+.mini.dead::after{content:'';position:absolute;left:-8px;top:30px;width:64px;height:2px;background:#b8433a;transform:rotate(-54deg)}
+.coin{position:absolute;width:30px;height:27px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none}
+.pick-seat{position:absolute;border:0;background:transparent;border-radius:14px;outline:2px dashed rgba(220,90,80,.9);outline-offset:2px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:rgba(255,160,140,.95);background:rgba(200,69,59,.12)}}
+.fcard{position:absolute;filter:drop-shadow(0 18px 22px rgba(0,0,0,.8))}
+.fcard .ph{position:absolute;left:9%;top:6%;width:82%;height:88%;object-fit:cover;object-position:50% 22%}
+.fcard .fr{position:absolute;inset:0;width:100%;height:100%}
+.fcard svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fcard .em{position:absolute;left:50%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.8))}
+.fcard.dead .ph{filter:grayscale(1) brightness(.4) sepia(.3)}
+.fcard.dead{opacity:.85}
+button.fcard{padding:0;border:0;background:none}
+button.fcard.sel{filter:drop-shadow(0 0 16px rgba(240,207,127,.95))}
+button.fcard.can{animation:lift 1.2s ease-in-out infinite}
+@keyframes lift{50%{filter:drop-shadow(0 0 18px rgba(240,120,100,.9)) drop-shadow(0 18px 22px rgba(0,0,0,.8))}}
+.prompt{position:absolute;left:448px;top:396px;width:544px;padding:14px 20px 16px;border-radius:10px;background:rgba(16,10,9,.86);border:1px solid #b8913e;box-shadow:inset 0 0 0 4px rgba(184,145,62,.12),0 14px 30px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:10px;z-index:5}
+.prompt.calm{border-color:#5a4630;background:rgba(16,10,9,.72)}
+.prompt .q{font:700 24px/1.12 'Cormorant SC',serif;color:#f6e8c8}
+.prompt .sub{font-size:15px;line-height:1.35;color:#cdbfa6;margin:0}
+.prompt .row{display:flex;gap:8px;flex-wrap:wrap}.prompt .row .btn{flex:1 1 120px}
+.timer{display:flex;align-items:center;gap:8px}
+.timer .bar{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.timer .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#f0cf7f);width:100%;transition:width .2s linear}
+.timer b{font:700 17px/1 'Cormorant SC',serif;color:#f0cf7f;min-width:34px;text-align:right}
+.picks{display:flex;gap:10px;justify-content:center}
+.scroll{position:absolute;left:18px;top:548px;width:250px;height:332px;background:url(/ui/parchment.png) center/100% 100% no-repeat;transform:rotate(-3deg);filter:drop-shadow(0 12px 18px rgba(0,0,0,.7))}
+.scroll h3{position:absolute;left:34px;top:56px;font-size:20px;color:#5c3517}
+.loglist{position:absolute;left:32px;top:84px;width:188px;height:186px;overflow-y:auto;list-style:none;margin:0;padding:0 4px 0 0;color:#3b2715;font-size:13px;line-height:1.3;scrollbar-width:thin;scrollbar-color:#8a6a40 transparent}
+.loglist li{padding:2px 0 4px;border-bottom:1px solid rgba(90,60,30,.18)}
+.loglist li:first-child{font-weight:600}
+.loglist .bad{color:#8a2418}.loglist .good{color:#2f5a1c}
+.acts{position:absolute;left:1102px;top:606px;width:318px;display:flex;flex-direction:column;gap:8px}
+.acts .hd{display:flex;justify-content:space-between;align-items:baseline}
+.acts .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.act{height:46px;border:0;border-radius:4px;padding:0 10px;display:flex;align-items:center;gap:8px;text-align:left}
+.act img{width:28px;height:28px;flex:none}
+.act img.c{width:22px;height:20px}
+.act .t{display:flex;flex-direction:column;gap:1px}
+.act .t b{font:700 16px/1 'Cormorant SC',serif;color:#f3e6cf;text-shadow:0 2px 3px #000}
+.act .t i{font:italic 12px/1.1 Alegreya,serif;text-shadow:0 1px 2px #000}
+.act:disabled{opacity:.42;cursor:default}
+.act:not(:disabled):hover{box-shadow:0 0 0 1px #e9c46a,0 0 14px rgba(233,196,106,.4)}
+.mycoins{position:absolute;left:342px;top:771px}
 </style>
-<section class="game" id="game" hidden>
-<div><div class="opps" id="opps"></div><ul class="log" id="log" aria-live="polite"></ul></div>
-
-<style>
-.me{background:var(--felt);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px;position:sticky;top:12px}
-.me.on{border-color:var(--gold)}
-.mh{display:flex;justify-content:space-between;align-items:center}
-.mh h2{font-size:26px}.mh .coins{font-size:22px}.mh .coins svg{width:22px;height:22px}
-.prompt{border:1px solid var(--gold);background:#231a12;border-radius:14px;padding:12px 14px;display:grid;gap:10px}
-.prompt.calm{border-color:var(--line);background:#1a131e}
-.prompt p{margin:0}
-.prompt .q{font-size:18px;color:#f3e6cf}
-.prompt .sub{font-size:14px;color:var(--mut)}
-.pbtns{display:flex;flex-wrap:wrap;gap:8px}.pbtns .btn{flex:1 1 140px}
-.bar{height:5px;border-radius:3px;background:#ffffff14;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold);width:100%;transition:width .2s linear}
-.hand{display:grid;grid-template-columns:repeat(2,minmax(0,240px));justify-content:center;gap:16px}
-.hand button{padding:0;border:0;background:none;border-radius:10px}
-.hand .pick .card{box-shadow:0 0 0 3px var(--red)}
-.hand .card b{font-size:22px;padding:28px 6px 10px}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.act{min-height:58px;text-align:left;border-radius:12px;border:1px solid var(--line);background:#1d1621;padding:8px 12px;display:grid;gap:2px}
-.act strong{font-family:'Cormorant SC',serif;font-size:19px;color:#f3e6cf;line-height:1}
-.act span{font-size:13px;color:var(--mut);line-height:1.25}
-.act i{font-style:normal;font-size:12px;color:var(--a)}
-.act:not(:disabled):hover{border-color:var(--gold)}
-.act:disabled{opacity:.33;cursor:default}
-.act.vote{grid-column:span 2;border-color:#6b2a26}
-.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.picks button{padding:3px;border:2px solid transparent;border-radius:12px;background:none}
-.picks button.sel{border-color:var(--gold)}
-</style>
-<aside class="me" id="me">
-<div class="mh"><h2>Твои союзники</h2><span class="coins" id="myCoins"></span></div>
+<section class="scr" id="table" hidden>
+<div class="cover" style="background-image:url(/ui/table.jpg)"></div>
+<div id="glows"></div>
+<div class="vign"></div>
+<div id="dusts"></div>
+<div class="topbar"><h1>Трон мёртвого короля</h1><div id="tinfo"></div></div>
+<div id="center"></div>
+<div id="seats"></div>
+<div class="scroll"><h3>Летопись</h3><ul class="loglist" id="log" aria-live="polite"></ul></div>
+<div class="acts"><div class="hd"><h3 class="tsh" style="font-size:22px">Действия</h3><i class="tsh" id="ahint" style="font-size:14px;color:var(--mut)"></i></div><div class="grid" id="acts"></div></div>
+<div id="me"></div>
 <div class="prompt calm" id="prompt"></div>
-<div class="hand" id="hand"></div>
-<div class="acts" id="acts"></div>
-</aside>
 </section>
+
+<!-- ======== Общие кнопки ======== -->
+<div class="tools">
+<button class="round" id="musBtn" aria-pressed="true" title="Музыка"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+<input type="range" id="musVol" min="0" max="100" aria-label="Громкость музыки">
+<button class="round" id="sfxBtn" aria-pressed="true" title="Звуки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+<button class="btn ghost" id="rulesBtn" style="height:42px;border-radius:21px">Правила</button>
+<button class="btn ghost" id="leave" style="height:42px;border-radius:21px" hidden>Выйти</button>
 </div>
 
+<!-- ======== Взятка ======== -->
 <style>
-.ov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:9}
-.rev{width:min(260px,70vw);display:grid;gap:12px;text-align:center;animation:pop .25s ease-out}
-.rev p{margin:0;font-size:20px;color:#fff}
-@keyframes pop{from{transform:scale(.92);opacity:0}}
-.rules{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto}
-.rin{max-width:640px;margin:0 auto;padding:16px 18px 50px;display:grid;gap:18px}
-.rhead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:1}
-.rhead h2{font-size:32px}
-.goal{background:#2a2014;border:1px solid var(--gold);border-radius:14px;padding:14px;display:grid;gap:6px}
-.goal h3{font-size:24px}.goal p,.rs p{margin:0}
-.rs{display:grid;gap:8px}.rs h3{font-size:23px}
-.rs ul{margin:0;padding-left:20px;display:grid;gap:4px}
-.rrole{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:8px}
-.rrole p{margin:0;font-size:15px}.rrole strong{font-family:'Cormorant SC',serif;font-size:21px}
-.ok{color:#b9d98c}.no{color:#e08a80}
-.tip{color:var(--mut);font-style:italic}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:40}
+.mbox{width:460px;padding:24px;border-radius:12px;background:#140e0b;border:1px solid #b8913e;box-shadow:0 20px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:56px}
+.seg button[aria-pressed=true]{border-color:#e9c46a;color:#fbe7b5;background:#3a280c}
 </style>
-<div class="ov" id="rev" hidden></div>
-<div class="rules" id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rt">
+<div class="modal" id="bribe" hidden>
+<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bt">
+<h2 id="bt" style="font-size:28px">Взятка</h2>
+<p style="margin:0;color:var(--mut);font-size:15px">Все увидят, кто кому заплатил и что обещал. Обещание ничем не гарантировано. Одна взятка за круг, до 3 золотых.</p>
+<div><div style="font-size:14px;color:var(--mut);margin-bottom:6px">Кому</div><div class="seg" id="bTo"></div></div>
+<div><div style="font-size:14px;color:var(--mut);margin-bottom:6px">Сколько</div><div class="seg" id="bN"></div></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)">Условие (необязательно)<input class="inp" id="bNote" maxlength="60" placeholder="Например: не трогай меня этот круг"></label>
+<div style="display:flex;gap:10px"><button class="btn gold" id="bSend" style="flex:1">Отдать золото</button><button class="btn" id="bCancel">Отмена</button></div>
+</div>
+</div>
+
+<!-- ======== Победа ======== -->
+<style>
+#victory{z-index:35;background:#000}
+#victory .cover{filter:brightness(.55)}
+.vshade{position:absolute;inset:0;background:radial-gradient(ellipse at 62% 45%,rgba(0,0,0,0) 30%,rgba(0,0,0,.75) 100%)}
+.crown{position:absolute;left:520px;top:-320px;width:400px;filter:drop-shadow(0 0 40px rgba(255,200,90,.55))}
+.crown.go{animation:crown 3.2s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes crown{0%{top:-320px;transform:rotate(-6deg) scale(.9)}70%{top:118px;transform:rotate(1deg) scale(1)}100%{top:110px;transform:rotate(0) scale(1)}}
+.vtitle{position:absolute;left:80px;right:80px;top:410px;text-align:center;opacity:0}
+.vtitle.go{animation:fadeUp 1.2s ease-out 2.4s forwards}
+.vtitle h1{font-size:58px;text-wrap:balance;color:#f2d38a;text-shadow:0 4px 24px rgba(0,0,0,.9),0 0 30px rgba(255,200,90,.35)}
+.vtitle p{margin:10px 0 0;font-size:20px;color:#d6c8ae;text-shadow:0 2px 6px #000}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.vstats{position:absolute;left:460px;top:520px;width:520px;height:372px;background:url(/ui/parchment.png) center/100% 100% no-repeat;opacity:0;filter:drop-shadow(0 14px 22px rgba(0,0,0,.8))}
+.vstats.go{animation:fadeUp 1s ease-out 3.6s forwards}
+.vstats ul{list-style:none;margin:0;padding:0;position:absolute;left:74px;right:70px;top:74px;display:flex;flex-direction:column;gap:6px;color:#3b2715}
+.vstats li b{display:block;font:700 15px/1.1 'Cormorant SC',serif;color:#6b3a14}
+.vstats li span{font-size:14px;line-height:1.25}
+.vbtns{position:absolute;right:60px;bottom:50px;display:flex;flex-direction:column;gap:10px;width:240px;opacity:0}
+.vbtns.go{animation:fadeUp .8s ease-out 4.4s forwards}
+.vcard{position:absolute;left:150px;top:560px;opacity:0}
+.vcard.go{animation:fadeUp 1s ease-out 3s forwards}
+.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe2a0;box-shadow:0 0 10px #ffc04d;animation:spark 3s ease-out forwards;pointer-events:none}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+</style>
+<section class="scr" id="victory" hidden></section>
+
+<!-- ======== Анимации ======== -->
+<style>
+#fx{position:absolute;inset:0;pointer-events:none;z-index:20}
+.shake{animation:shake .45s ease-in-out}
+@keyframes shake{20%{transform:translate(-50%,-50%) translate(-7px,3px) scale(var(--s))}40%{transform:translate(-50%,-50%) translate(6px,-4px) scale(var(--s))}60%{transform:translate(-50%,-50%) translate(-4px,2px) scale(var(--s))}80%{transform:translate(-50%,-50%) translate(3px,-1px) scale(var(--s))}}
+.revealback{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,.35),rgba(0,0,0,.7));animation:fadein .25s ease-out}
+@keyframes fadein{from{opacity:0}}
+.revealbox{position:absolute;left:560px;top:150px;width:320px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.revealbox p{margin:0;font:700 26px/1.1 'Cormorant SC',serif;color:#f6e8c8;text-shadow:0 2px 8px #000;text-align:center}
+.flip{animation:flip .7s ease-out}
+@keyframes flip{from{transform:perspective(900px) rotateY(180deg) scale(.6)}to{transform:perspective(900px) rotateY(0) scale(1)}}
+.truth .fcard{filter:drop-shadow(0 0 30px rgba(240,207,127,.9)) drop-shadow(0 18px 22px rgba(0,0,0,.8))}
+.liestamp{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-14deg);padding:8px 18px;border:4px solid #d2453b;border-radius:8px;color:#ff6a5c;font:700 40px/1 'Cormorant SC',serif;letter-spacing:2px;background:rgba(30,6,4,.6);animation:stamp .4s ease-out .45s both}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.6);opacity:0}to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
+.burn{animation:burn 1.7s ease-in forwards}
+@keyframes burn{0%{filter:brightness(1);opacity:1;-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 0%);mask-image:linear-gradient(to top,transparent 0%,#000 0%)}30%{filter:brightness(1.3) sepia(.6)}100%{filter:brightness(.3) sepia(1);opacity:.2;-webkit-mask-image:linear-gradient(to top,transparent 100%,#000 115%);mask-image:linear-gradient(to top,transparent 100%,#000 115%)}}
+.ember{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffb35c;box-shadow:0 0 8px #ff7a2a;animation:ember 1.6s ease-out forwards}
+@keyframes ember{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.smoke{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(180,170,160,.5),rgba(180,170,160,0) 70%);animation:smoke 2.4s ease-out forwards}
+@keyframes smoke{0%{opacity:.9;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(10px,-90px) scale(2.6)}}
+.pop{animation:pop 1.6s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1.25)}40%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.slash{position:absolute;height:5px;background:linear-gradient(90deg,transparent,#ff4a3a,#ffd0c8,#ff4a3a,transparent);box-shadow:0 0 14px #ff3a2a;transform-origin:0 50%;animation:slash .5s ease-out forwards}
+@keyframes slash{0%{transform:rotate(-24deg) scaleX(0);opacity:1}60%{transform:rotate(-24deg) scaleX(1);opacity:1}100%{transform:rotate(-24deg) scaleX(1);opacity:0}}
+.seal{position:absolute;width:110px;height:110px;animation:seal 1.8s ease-out forwards}
+@keyframes seal{0%{opacity:0;transform:scale(3) rotate(-20deg)}22%{opacity:1;transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0}}
+.flytext{position:absolute;font:700 22px/1 'Cormorant SC',serif;color:#f6dfa4;text-shadow:0 2px 6px #000;animation:flyt 1.6s ease-out forwards;white-space:nowrap}
+@keyframes flyt{0%{opacity:0;transform:translate(-50%,0)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
+</style>
+<div id="fx"></div>
+
+<!-- ======== Правила ======== -->
+<style>
+#rules{z-index:50;background:rgba(8,6,5,.96);overflow-y:auto}
+.rin{max-width:700px;margin:0 auto;padding:30px 20px 60px;display:flex;flex-direction:column;gap:18px}
+.rin h2{font-size:34px}.rin h3{font-size:23px}
+.rin p{margin:0}.rin ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.goal{padding:16px;border:1px solid #b8913e;border-radius:10px;background:rgba(58,40,12,.35);display:flex;flex-direction:column;gap:6px}
+.rrole{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border:1px solid #3e3122;border-radius:10px}
+.rrole img{width:56px;height:56px}
+.rrole strong{font:700 20px 'Cormorant SC',serif;color:var(--gold)}
+.rrole p{font-size:15px}
+.ok{color:#b9d98c}.no{color:#f08a80}
+</style>
+<section class="scr" id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rt">
 <div class="rin">
-<div class="rhead"><h2 id="rt">Правила</h2><button class="btn" id="rulesClose">Закрыть</button></div>
-<div class="goal"><h3>Цель игры</h3><p>Король умер, не оставив наследника. Каждый из вас — претендент на трон.</p><p>Две твои закрытые карты — это <b>союзники при дворе</b>. Потерял обоих — ты выбыл из борьбы. Последний претендент, у которого остались союзники, получает корону.</p></div>
-<div class="rs"><h3>Твой ход</h3><p>Ходите по очереди по кругу. В свой ход делаешь <b>ровно одно действие</b> (взять Доход, Иностранную помощь или Налог, ограбить соперника, устранить его союзника, обменять карты или объявить Вотум недоверия). Потом ход переходит к следующему игроку. На ход даётся минута, иначе автоматически берётся Доход.</p></div>
-<div class="rs"><h3>Откуда берётся золото</h3><p>Золото видно у каждого рядом с именем. В начале у всех по 2 монеты. Само по себе оно не прибавляется: получить его можно только своим действием.</p><ul>
-<li><b>Доход</b>: +1</li><li><b>Иностранная помощь</b>: +2</li><li><b>Налог</b> (роль Казначей): +3</li><li><b>Грабёж</b> (роль Разбойник): забрать 2 у соперника</li></ul>
-<p>Тратится золото на атаки: <b>Устранение</b> стоит 3, <b>Вотум недоверия</b> — 7.</p></div>
-<div class="rs"><h3>Действия для всех</h3><p>Их можно делать без всякой роли.</p><ul>
-<li><b>Доход</b>: скромная плата с твоих земель. +1 золотой. Помешать никто не может, это самый безопасный ход.</li>
-<li><b>Иностранная помощь</b>: золото от соседнего королевства, которое ставит на тебя. +2 золотых, но любой игрок может её запретить, заявив, что он Казначей: казначей не пропустит чужие деньги мимо казны.</li>
-<li><b>Вотум недоверия</b>: Совет королевства — это знать, которая решает, кто достоин трона. За 7 золотых ты подкупаешь Совет, и он лишает соперника одного союзника (тот теряет карту). Защиты нет. Если у тебя 10 золотых или больше, Вотум обязателен.</li></ul></div>
-<div class="rs"><h3>Роли</h3><p>В колоде 5 ролей по 3 копии. Роль даёт особое действие или защиту.</p><div class="rs" id="rroles"></div></div>
-<div class="rs"><h3>Главное: блеф</h3>
-<p>Заявить можно <b>любую роль, даже если у тебя её нет</b>. Карты никто не видит.</p>
-<p>На любую заявку у всех есть 30 секунд, чтобы поспорить в Discord и нажать <b>«Не верю!»</b>. Не хватило времени — любой игрок может один раз нажать «+30 сек на спор». Если все нажали «Верю», игра идёт дальше сразу:</p><ul>
-<li class="ok">Соврал → лжец теряет карту, его действие отменяется.</li>
-<li class="no">Сказал правду → карту теряет тот, кто не поверил. Правдивый показывает карту и меняет её на новую из колоды.</li></ul>
-<p>Блок — это тоже заявка, его тоже можно проверить.</p></div>
-<div class="rs"><h3>Пример хода</h3><p>Ты говоришь: «Я Казначей, беру Налог +3». Казначея у тебя нет. Раим жмёт «Не верю!» — ты теряешь карту и ничего не получаешь. Если бы никто не проверил, ты бы спокойно взял 3 золотых.</p></div>
-<p class="tip">Совет: в начале бери Налог или Доход, копи 7 золотых на Вотум и запоминай, кто какие роли заявлял. А в Discord ври уверенно.</p>
-</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="rt">Правила</h2><button class="btn" id="rulesClose">Закрыть</button></div>
+<div class="goal"><h3>Цель игры</h3><p>Король умер, не оставив наследника. Каждый из вас — претендент на трон.</p><p>Две твои закрытые карты — это <b>союзники при дворе</b>. Потерял обоих — ты выбыл. Последний претендент с союзниками получает корону.</p></div>
+<h3>Твой ход</h3><p>Ходите по кругу. В свой ход делаешь <b>одно действие</b> (Доход, Иностранная помощь, Налог, Грабёж, Устранение, Допрос, Обмен или Вотум недоверия). На ход даётся минута, иначе берётся Доход.</p>
+<h3>Золото</h3><p>В начале у всех по 2. Само не прибавляется: только Доход (+1), Иностранная помощь (+2), Налог (+2) и Грабёж (забрать 2). Тратится на Устранение (3) и Вотум (7). Плата списывается в конце действия, так что по монетам нельзя понять, есть ли у тебя роль.</p>
+<h3>Действия для всех</h3><ul>
+<li><b>Доход</b>: +1. Помешать нельзя.</li>
+<li><b>Иностранная помощь</b>: +2. Любой может запретить, заявив Казначея.</li>
+<li><b>Вотум недоверия</b>: 7 золотых, соперник теряет карту. Защиты нет. С 10 золотыми обязателен.</li>
+<li><b>Взятка</b>: в любой момент отдай другому игроку до 3 золотых, один раз за круг. Можно приписать условие — его увидят все. Выполнять обещание никто не обязан.</li></ul>
+<h3>Роли</h3><p>5 ролей по 3 копии.</p><div id="rroles" style="display:flex;flex-direction:column;gap:8px"></div>
+<h3>Главное: блеф</h3>
+<p>Заявить можно <b>любую роль, даже если её нет</b>. На любую заявку и любой блок у всех есть 30 секунд, чтобы нажать <b>«Не верю!»</b>. Любой может один раз попросить ещё 30 секунд.</p><ul>
+<li class="ok">Соврал → лжец теряет карту, действие отменяется.</li>
+<li class="no">Сказал правду → карту теряет тот, кто не поверил. Правдивый меняет показанную карту на новую.</li></ul>
+</div>
+</section>
+
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 {
+// ---------- Данные ----------
 const R={
- treasurer:{s:'Казначей',c:'#e0a84a',a:'Налог: собирает подати в свой карман, +3 золотых',b:'запрещает Иностранную помощь'},
- assassin:{s:'Убийца',c:'#c8504a',a:'Устранение: 3 золотых, соперник теряет карту',b:''},
- bandit:{s:'Разбойник',c:'#c99a6a',a:'Грабёж: забрать 2 золотых у соперника',b:'блокирует Грабёж'},
- mage:{s:'Маг',c:'#b48cf0',a:'Обмен: взять 2 карты из колоды и выбрать, кого оставить',b:'блокирует Грабёж'},
- paladin:{s:'Паладин',c:'#e6d49a',a:'Своего действия нет',b:'блокирует Устранение'}
+ treasurer:{s:'Казначей',c:'#e7b25a',a:'Налог: +2 золотых',b:'Блок: запрещает Иностранную помощь'},
+ assassin:{s:'Убийца',c:'#ee7a70',a:'Устранение: 3 золотых, соперник теряет карту',b:'Тень: блокирует Допрос против себя'},
+ bandit:{s:'Разбойник',c:'#d9a878',a:'Грабёж: забрать 2 золотых у соперника',b:'Блок: отменяет Грабёж против себя'},
+ mage:{s:'Маг',c:'#c4a2f5',a:'Допрос: посмотреть карту соперника и, если хочешь, заставить сменить её. Или Обмен: взять 1 карту из колоды и решить, что оставить',b:'Защиты нет'},
+ paladin:{s:'Паладин',c:'#efdca0',a:'Своего действия нет',b:'Заступничество: отменяет Устранение против любого игрока; блокирует Грабёж против себя'}
 };
 const A={
- income:{n:'Доход',d:'+1 золотой, без риска'},
- aid:{n:'Иностранная помощь',d:'+2 золотых, Казначей может запретить'},
- tax:{n:'Налог',d:'+3 золотых',role:'treasurer'},
- steal:{n:'Грабёж',d:'забрать 2 золотых у соперника',role:'bandit',tgt:1},
- assassinate:{n:'Устранение',d:'3 золотых: соперник теряет карту',role:'assassin',cost:3,tgt:1},
- exchange:{n:'Обмен',d:'взять 2 карты, оставить лучших',role:'mage'},
- vote:{n:'Вотум недоверия',d:'7 золотых: соперник теряет карту, защиты нет',cost:7,tgt:1}
+ income:{n:'Доход',d:'+1',ic:'coin'},
+ aid:{n:'Помощь',d:'+2, запрещает Казначей',ic:'coin'},
+ tax:{n:'Налог',d:'Казначей, +2',role:'treasurer'},
+ steal:{n:'Грабёж',d:'Разбойник, забрать 2',role:'bandit',tgt:1},
+ assassinate:{n:'Устранение',d:'Убийца, 3 золотых',role:'assassin',cost:3,tgt:1},
+ interrogate:{n:'Допрос',d:'Маг, смотреть карту',role:'mage',tgt:1},
+ exchange:{n:'Обмен',d:'Маг, 1 карта',role:'mage'},
+ vote:{n:'Вотум',d:'7 золотых, без защиты',cost:7,tgt:1,ic:'coin'}
 };
+const AN={income:'Доход',aid:'Иностранная помощь',tax:'Налог',steal:'Грабёж',assassinate:'Устранение',interrogate:'Допрос',exchange:'Обмен',vote:'Вотум недоверия'};
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COIN='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#d9b46a" stroke="#8a6d3b"/><circle cx="8" cy="8" r="3.6" fill="none" stroke="#8a6d3b"/></svg>';
-const BACK='<div class="back"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M22 58l-4-26 16 13 16-21 16 21 16-13-4 26z" stroke="#d9b46a" stroke-width="4"/><path d="M50 10v66" stroke="#c8504a" stroke-width="5"/><path d="M40 76h20" stroke="#c8504a" stroke-width="5"/></svg></div>';
-const card=(r,dead,v=0)=>`<div class="card${dead?' dead':''}" style="--a:${R[r].c}"><img src="/img/${r}-${(+v||0)%3+1}.jpg" alt=""><b>${R[r].s}</b></div>`;
-// Масштаб под размер экрана: базовый макет рассчитан на 1400×900
-const fit=()=>{const z=Math.max(1,Math.min(window.innerWidth/1400,window.innerHeight/900,2.2));document.documentElement.style.setProperty('--z',z.toFixed(3))};
-fit();window.addEventListener('resize',fit);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const img=(r,v)=>`/img/${r}-${(+v||0)%3+1}.jpg`;
+let arcN=0;
+function fcard(r,v,w,opts={}){
+ const h=Math.round(w*490/360),es=Math.round(w*.24),id='a'+(++arcN);
+ const tag=opts.btn?'button':'div';
+ return `<${tag} class="fcard${opts.dead?' dead':''}${opts.cls?' '+opts.cls:''}" ${opts.attr||''} style="${opts.style||''};width:${w}px;height:${h}px">`+
+  `<img class="ph" src="${img(r,v)}" alt="">`+
+  `<img class="fr" src="/ui/frame.png" alt="">`+
+  `<svg viewBox="0 0 360 490" aria-hidden="true"><path id="${id}" d="M 116 451 Q 180 436 244 451" fill="none"/><text style="font-family:'Cormorant SC',Georgia,serif;font-weight:700;font-size:22px;letter-spacing:1px" fill="#f9e8bf" stroke="#1c0f05" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${R[r].s}</textPath></text></svg>`+
+  (opts.noEm?'':`<img class="em" src="/ui/em-${r}.png" alt="" style="top:-${Math.round(es*.35)}px;width:${es}px;height:${es}px;margin-left:-${es>>1}px">`)+
+  `<span style="position:absolute;left:-9999px">${R[r].s}</span></${tag}>`;
+}
+const coinStack=(x,y,n,size=30)=>{let s='';for(let i=0;i<n;i++){const col=Math.floor(i/5),k=i%5;s+=`<img class="coin" src="/ui/coin.png" alt="" style="left:${x+col*(size-6)}px;top:${y-k*5}px;width:${size}px;height:${Math.round(size*.9)}px">`}return s};
 
+// ---------- Масштаб ----------
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1440,innerHeight/900);stage.style.setProperty('--s',s);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+fit();addEventListener('resize',fit);
+
+// ---------- Фон стола ----------
+$('glows').innerHTML=[[187,124],[293,133],[137,236],[1249,143],[1280,236],[131,652],[181,708],[280,730],[1311,652],[1224,708]].map(([x,y],i)=>`<div class="glow" style="left:${x-110}px;top:${y-110}px;animation-delay:${(i*0.37)%2}s"></div>`).join('');
+$('dusts').innerHTML=Array.from({length:14},(_,i)=>`<div class="dust" style="left:${200+((i*97)%1040)}px;top:${300+((i*53)%420)}px;animation-delay:${(i*0.7)%9}s;animation-duration:${8+(i%4)}s"></div>`).join('');
+$('rroles').innerHTML=Object.keys(R).map(r=>`<div class="rrole"><img src="/ui/em-${r}.png" alt=""><div><strong style="color:${R[r].c}">${R[r].s}</strong><p>${R[r].a}.</p><p style="color:var(--mut)">${R[r].b}.</p></div></div>`).join('');
+
+// ---------- Подключение ----------
 let token=store.get('tok');if(!token){token=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('tok',token)}
 $('name').value=store.get('name')||'';
 const qp=new URLSearchParams(location.search).get('r');if(qp)$('code').value=qp.toUpperCase();
-$('gal').innerHTML=Object.keys(R).map(r=>card(r)).join('');
-$('rroles').innerHTML=Object.keys(R).map(r=>`<div class="rrole">${card(r)}<div><strong style="color:${R[r].c}">${R[r].s}</strong><p>${R[r].a}.${R[r].b?' Защита: '+R[r].b+'.':''}</p></div></div>`).join('');
-$('rulesBtn').onclick=()=>{$('rules').hidden=false;$('rulesClose').focus()};
-$('rulesClose').onclick=()=>{$('rules').hidden=true};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rules').hidden=true});
-
 const socket=io();
-let S=null,offset=0,joined=null,targeting=null,sel=new Set(),selKey='';
+let S=null,offset=0,joined=null,targeting=null,sel=new Set(),selKey='',bribeTo=null,bribeN=1;
 const myName=()=>{const n=$('name').value.trim();store.set('name',n);return n};
-function enter(res){if(res.err){$('err').textContent=res.err;return}joined=res.code;$('err').textContent='';history.replaceState(null,'','?r='+res.code)}
+function enter(res){if(!res||res.err){$('err').textContent=res?res.err:'';return}joined=res.code;$('err').textContent='';history.replaceState(null,'','?r='+res.code)}
 $('create').onclick=()=>{if(!myName()){$('err').textContent='Введи имя';$('name').focus();return}socket.emit('create',{name:myName(),token},enter)};
-$('join').onclick=()=>{if(!myName()){$('err').textContent='Введи имя';$('name').focus();return}const code=$('code').value.trim().toUpperCase();if(!code){$('err').textContent='Введи код комнаты';return}socket.emit('join',{code,name:myName(),token},enter)};
 $('practice').onclick=()=>socket.emit('practice',{name:myName()||'Игрок',token,bots:3},enter);
-$('leave').onclick=()=>{location.href='/'};
+$('join').onclick=()=>{if(!myName()){$('err').textContent='Введи имя';$('name').focus();return}const code=$('code').value.trim().toUpperCase();if(!code){$('err').textContent='Введи код комнаты';return}socket.emit('join',{code,name:myName(),token},enter)};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
-socket.on('connect',()=>{const code=joined||qp;if(code&&store.get('name'))socket.emit('join',{code,name:store.get('name'),token},r=>{if(r.ok)enter(r);else if(joined){joined=null;S=null;render()}})});
-socket.on('state',s=>{if(window.__sfx)window.__sfx.onState(S,s);S=s;offset=s.now-Date.now();const k=s.pending&&s.pending.kind==='exchange'?String(s.pending.deadline):'';if(k!==selKey){selKey=k;sel=new Set()}if(!(s.pending&&s.pending.kind==='action'&&s.pending.who===s.you))targeting=null;render()});
-socket.on('reveal',m=>{const v=$('rev');v.innerHTML=`<div class="rev">${card(m.role,0,m.v)}<p>${esc(m.name)}: ${m.truth?'это правда!':'блеф раскрыт!'}</p></div>`;v.hidden=false;clearTimeout(v._t);v._t=setTimeout(()=>v.hidden=true,1600)});
-$('copy').onclick=()=>{const i=$('llink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>$('copy').textContent='Скопировано',()=>document.execCommand&&document.execCommand('copy'))};
+socket.on('connect',()=>{const code=joined||qp;if(code&&store.get('name'))socket.emit('join',{code,name:store.get('name'),token},r=>{if(r&&r.ok)enter(r);else if(joined){joined=null;S=null;render()}})});
+socket.on('state',s=>{if(window.__sfx)window.__sfx.onState(S,s);const prev=S;S=s;offset=s.now-Date.now();
+ const k=s.pending&&s.pending.kind==='exchange'?String(s.pending.deadline):'';if(k!==selKey){selKey=k;sel=new Set()}
+ if(!(s.pending&&s.pending.kind==='action'&&s.pending.who===s.you))targeting=null;
+ if(prev&&prev.phase!=='over'&&s.phase==='over')showVictory();
+ if(s.phase!=='over')$('victory').hidden=true;
+ render()});
+socket.on('fx',e=>FX(e));
+$('copy').onclick=()=>{const i=$('llink');i.select();const done=()=>{$('copy').textContent='Скопировано'};(navigator.clipboard?navigator.clipboard.writeText(i.value).then(done,()=>{document.execCommand&&document.execCommand('copy');done()}):(document.execCommand('copy'),done()))};
 $('startBtn').onclick=()=>socket.emit('start');
 $('addBot').onclick=()=>socket.emit('addBot');
 $('plist').onclick=e=>{const b=e.target.closest('button[data-rm]');if(b)socket.emit('removeBot',b.dataset.rm)};
+$('leave').onclick=()=>{location.href='/'};
+$('rulesBtn').onclick=()=>{$('rules').hidden=false;$('rulesClose').focus()};
+$('rulesClose').onclick=()=>{$('rules').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('rules').hidden=true;$('bribe').hidden=true}});
 const act=m=>socket.emit('act',m);
+const P=id=>S&&S.players.find(p=>p.id===id);
+const nm=id=>{const p=P(id);return p?esc(p.name):'?'};
 
-function nameOf(id){const p=S.players.find(x=>x.id===id);return p?esc(p.name):'?'}
+// ---------- Отрисовка ----------
 function render(){
  const ph=S?S.phase:null;
- $('home').hidden=!!S;$('lobby').hidden=ph!=='lobby';$('game').hidden=!(ph==='game'||ph==='over');
- $('topInfo').innerHTML=S?(ph==='lobby'?'':S.practice?`Пробная партия · в колоде ${S.deckCount}`:`Комната ${esc(S.code)} · в колоде ${S.deckCount}`):'';
- $('leave').hidden=!S||(ph==='lobby'&&!S.practice);
+ $('home').hidden=!!S;$('lobby').hidden=ph!=='lobby';$('table').hidden=!(ph==='game'||ph==='over');
+ $('leave').hidden=!S;
+ if(window.__music)window.__music.scene(!S||ph==='lobby'?'menu':ph==='game'?'game':'end');
  if(!S)return;
  if(ph==='lobby')return renderLobby();
- renderGame();
+ renderTable();
 }
 function renderLobby(){
- const host=S.hostId===S.you,n=S.players.filter(p=>p.connected).length;
- $('lcode').textContent=S.code;
- $('llink').value=location.origin+'/?r='+S.code;
- $('plist').innerHTML=S.players.map(p=>`<li><span>${esc(p.name)}${p.id===S.you?' (ты)':''}</span>${p.id===S.hostId?'<span class="tag">создал комнату</span>':p.bot?`<span class="tag">бот${host?` <button class="btn ghost rm" data-rm="${esc(p.id)}" aria-label="Убрать бота ${esc(p.name)}">Убрать</button>`:''}</span>`:''}</li>`).join('');
+ const host=S.hostId===S.you,n=S.players.filter(p=>p.connected).length,bots=S.players.filter(p=>p.bot).length;
+ $('lcode').textContent=S.code;$('llink').value=location.origin+'/?r='+S.code;
+ $('plist').innerHTML=S.players.map(p=>`<li class="plq"><span class="nm">${esc(p.name)}${p.id===S.you?' (ты)':''}</span>${p.id===S.hostId?'<span class="tag">создал комнату</span>':p.bot?`<span class="tag">бот${host?` <button class="btn rm" data-rm="${esc(p.id)}" aria-label="Убрать бота ${esc(p.name)}">Убрать</button>`:''}</span>`:''}</li>`).join('');
  $('addBot').hidden=!host||S.players.length>=6;
  $('startBtn').hidden=!host;$('startBtn').disabled=n<2;
- const bots=S.players.filter(p=>p.bot).length;
- $('lhint').textContent=host?(n<2?'Нужно минимум 2 игрока. Кинь ссылку друзьям в Discord или добавь бота.':`Готово ${n} из 6${bots?`, из них ботов: ${bots}`:''}. Можно начинать.`):'Ждём, пока создатель комнаты начнёт партию.';
+ $('lhint').textContent=host?(n<2?'Нужно минимум 2 игрока. Кинь ссылку друзьям или добавь бота.':`Готово ${n} из 6${bots?`, из них ботов: ${bots}`:''}. Можно начинать.`):'Ждём, пока создатель комнаты начнёт партию.';
 }
-function renderGame(){
- const me=S.players.find(p=>p.id===S.you),pd=S.pending;
- const others=S.players.filter(p=>p.id!==S.you&&p.inGame);
- $('opps').innerHTML=others.map(p=>{const pick=targeting&&p.alive;return `<${pick?'button':'div'} class="opp${S.cur===p.id&&S.phase==='game'?' on':''}${p.alive?'':' out'}${pick?' pickable':''}" data-id="${esc(p.id)}"><div class="oh"><span><span class="dot${p.connected?'':' off'}" title="${p.connected?'в сети':'не в сети'}"></span>${esc(p.name)}</span><span class="coins">${COIN}${p.coins}</span></div><div class="mini">${p.cards.map(c=>c.dead?card(c.r,1,c.v):BACK).join('')}</div></${pick?'button':'div'}>`}).join('');
+const SEATS={left:{x:160,y:330,side:1},tl:{x:400,y:114},top:{x:720,y:114},tr:{x:1040,y:114},right:{x:1280,y:330,side:1}};
+const LAYOUT={1:['top'],2:['tl','tr'],3:['left','top','right'],4:['left','tl','tr','right'],5:['left','tl','top','tr','right']};
+let seatOf={};
+function seatPos(id){if(!S)return{x:720,y:450};if(id===S.you)return{x:430,y:796};return seatOf[id]||{x:720,y:300}}
+function renderTable(){
+ const me=P(S.you),pd=S.pending;
+ const order=S.players.filter(p=>p.inGame),mi=order.findIndex(p=>p.id===S.you);
+ const opps=mi>=0?order.slice(mi+1).concat(order.slice(0,mi)):order.filter(p=>p.id!==S.you);
+ const lay=LAYOUT[Math.min(5,opps.length)]||[];seatOf={};
+ const tgtId=pd&&(pd.targetId||(pd.kind==='show'?pd.who:null));
+ $('tinfo').textContent=S.practice?`Пробная партия, круг ${S.round}`:`Комната ${S.code}, круг ${S.round}`;
+ // соперники
+ let h='';
+ opps.slice(0,5).forEach((p,i)=>{const st=SEATS[lay[i]];if(!st)return;seatOf[p.id]=st;const {x,y}=st;
+  const on=S.cur===p.id&&S.phase==='game',tg=tgtId===p.id&&S.phase==='game';
+  h+=`<div class="seat">`;
+  if(on)h+=`<div class="lbl" style="left:${x-60}px;top:${y-48}px;color:#f6dfa4">ходит</div>`;
+  if(tg)h+=`<div class="lbl" style="left:${x-60}px;top:${y+(st.side?110:128)}px;color:#f08a80">цель</div>`;
+  h+=`<div class="plate plq${on?' on':''}${tg?' tgt':''}${p.alive?'':' out'}" style="left:${x-102}px;top:${y-25}px"><span class="nm">${esc(p.name)}</span><span class="cn"><img src="/ui/coin.png" alt="">${p.coins}</span>${p.connected?'':'<span class="off" title="не в сети"></span>'}</div>`;
+  const cy=st.side?y+38:y+51;
+  p.cards.forEach((c,k)=>{const l=x-50+k*52,rot=-4+k*8;
+   h+=c.dead||c.r?`<div class="mini dead" style="left:${l}px;top:${cy}px;transform:rotate(${rot}deg)${c.dead?'':';filter:none'}"><img src="${img(c.r,c.v)}" alt="Раскрытая карта: ${R[c.r].s}" ${c.dead?'':'style="filter:none"'}></div>`
+              :`<div class="mini cb" style="left:${l}px;top:${cy}px;transform:rotate(${rot}deg)${on?';box-shadow:0 0 14px rgba(255,200,110,.55),0 4px 8px rgba(0,0,0,.6)':''}"></div>`});
+  h+=coinStack(x+62,cy+16,Math.min(p.coins,15));
+  if(targeting&&p.alive)h+=`<button class="pick-seat" data-t="${esc(p.id)}" aria-label="Цель: ${esc(p.name)}" style="left:${x-108}px;top:${y-32}px;width:216px;height:${st.side?150:160}px"></button>`;
+  h+=`</div>`;
+ });
+ $('seats').innerHTML=h;
+ // центр
+ $('center').innerHTML=`<div class="cb" style="position:absolute;left:576px;top:268px;width:66px;height:88px;border-radius:7px;transform:rotate(-9deg);box-shadow:0 6px 12px rgba(0,0,0,.7)"></div><div class="cb" style="position:absolute;left:584px;top:264px;width:66px;height:88px;border-radius:7px;transform:rotate(-3deg);box-shadow:0 6px 12px rgba(0,0,0,.7)"></div><div class="cb" style="position:absolute;left:592px;top:260px;width:66px;height:88px;border-radius:7px;box-shadow:0 6px 12px rgba(0,0,0,.7)"></div><div class="tsh" style="position:absolute;left:566px;top:358px;width:110px;text-align:center;font-size:14px;color:#d8c8ac">Колода: ${S.deckCount}</div>`+
+  TREASURY+`<div class="tsh" style="position:absolute;left:760px;top:358px;width:120px;text-align:center;font-size:14px;color:#d8c8ac">Казна</div>`;
+ // я
+ let m='';
+ if(me&&me.inGame){
+  const on=S.cur===S.you&&S.phase==='game';
+  m+=`<div class="plate plq${on?' on':''}${tgtId===S.you&&S.phase==='game'?' tgt':''}${me.alive?'':' out'}" style="left:328px;top:771px"><span class="nm">${esc(me.name)}</span><span class="cn"><img src="/ui/coin.png" alt="">${me.coins}</span></div>`;
+  m+=coinStack(408,736,Math.min(me.coins,15),34);
+  const losing=pd&&pd.kind==='lose'&&pd.who===S.you,showing=pd&&pd.kind==='show'&&pd.who===S.you;
+  const pos=[[540,636,-7],[712,622,6]];
+  me.cards.forEach((c,i)=>{const [x,y,r]=pos[i]||pos[0];const can=(losing||showing)&&!c.dead;
+   m+=fcard(c.r,c.v,184,{dead:c.dead,btn:can,cls:can?'can':'',attr:can?`data-i="${i}" aria-label="${losing?'Потерять':'Показать'}: ${R[c.r].s}"`:'',style:`left:${x}px;top:${y}px;transform:rotate(${r}deg)`})});
+ } else if(me){m+=`<div class="tsh" style="position:absolute;left:520px;top:780px;width:400px;text-align:center;color:var(--mut)">Ты зашёл после начала партии. Сыграешь в следующей.</div>`}
+ $('me').innerHTML=m;
+ // летопись
  $('log').innerHTML=S.log.slice().reverse().map(l=>`<li class="${l.c}">${esc(l.t)}</li>`).join('');
- $('myCoins').innerHTML=COIN+(me?me.coins:0);
- $('me').classList.toggle('on',S.cur===S.you&&S.phase==='game');
- const losing=pd&&pd.kind==='lose'&&pd.who===S.you;
- $('hand').innerHTML=me&&me.inGame?me.cards.map((c,i)=>losing&&!c.dead?`<button class="pick" data-i="${i}" aria-label="Потерять: ${R[c.r].s}">${card(c.r,0,c.v)}</button>`:card(c.r,c.dead,c.v)).join(''):'<p class="sub">Ты присоединился после начала партии. Сыграешь в следующей.</p>';
+ // действия
  const myTurn=pd&&pd.kind==='action'&&pd.who===S.you,must=me&&me.coins>=10;
- $('acts').innerHTML=Object.entries(A).map(([k,a])=>{const ok=myTurn&&!targeting&&(!a.cost||me.coins>=a.cost)&&(!must||k==='vote');return `<button class="act${k==='vote'?' vote':''}" data-a="${k}" ${ok?'':'disabled'} style="--a:${a.role?R[a.role].c:'#a89c8c'}"><strong>${a.n}</strong><span>${a.d}</span>${a.role?`<i>заявить: ${R[a.role].s}</i>`:''}</button>`}).join('');
+ $('ahint').textContent=myTurn?(must?'10 золотых: только Вотум':'твой ход'):'ждут твоего хода';
+ $('acts').innerHTML=Object.entries(A).map(([k,a])=>{const ok=myTurn&&!targeting&&(!a.cost||me.coins>=a.cost)&&(!must||k==='vote');
+  const ic=a.role?`<img src="/ui/em-${a.role}.png" alt="">`:`<img class="c" src="/ui/coin.png" alt="">`;
+  return `<button class="act plq" data-a="${k}" ${ok?'':'disabled'}>${ic}<span class="t"><b>${a.n}</b><i style="color:${a.role?R[a.role].c:'#d8c8ac'}">${a.d}</i></span></button>`}).join('')+
+  `<button class="act plq" id="bribeBtn" ${S.canBribe?'':'disabled'} style="grid-column:1/-1;justify-content:center"><img class="c" src="/ui/coin.png" alt=""><span class="t"><b>Взятка</b><i style="color:#d8c8ac">до 3 золотых, раз в круг, в любой момент</i></span></button>`;
  renderPrompt(me,pd,must);
 }
+const TREASURY=(()=>{let s='';let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;for(let i=0;i<22;i++){const x=758+Math.round(rnd()*90),y=280+Math.round(rnd()*52),r=Math.round(rnd()*60-30);s+=`<img class="coin" src="/ui/coin.png" alt="" style="left:${x}px;top:${y}px;width:32px;height:29px;transform:rotate(${r}deg)">`}return s})();
+
+function timerHtml(){return `<div class="timer"><svg width="14" height="24" viewBox="0 0 16 26" aria-hidden="true"><path d="M8 1c2 3 3 5 0 8-3-3-2-5 0-8z" fill="#ffb347"/><rect x="4" y="10" width="8" height="15" rx="2" fill="#efe2c4"/></svg><div class="bar"><i id="barI"></i></div><b id="barT"></b></div>`}
 function renderPrompt(me,pd,must){
- const P=$('prompt');let h='',hot=true;
- const more=pd&&pd.canMore?'<button class="btn ghost" data-x="more">+30 сек на спор</button>':'';
- const timer=pd?'<div class="bar"><i id="barI"></i></div>':'';
- if(S.phase==='over'){
-  const host=S.hostId===S.you,w=S.winner;
-  h=`<p class="q">${w===S.you?'Корона твоя! Да здравствует король!':`Да здравствует король ${nameOf(w)}!`}</p>${host?'<div class="pbtns"><button class="btn gold" id="again">Новая партия</button></div>':'<p class="sub">Ждём, пока создатель комнаты начнёт новую партию.</p>'}`;
- } else if(!pd){h='<p class="sub">…</p>';hot=false}
+ const el=$('prompt');let h='',hot=true;
+ const more=pd&&pd.canMore?'<button class="btn" data-x="more">+30 сек</button>':'';
+ if(S.phase==='over'){el.hidden=true;return}
+ el.hidden=false;
+ if(!pd){h='<p class="sub">…</p>';hot=false}
  else if(pd.kind==='action'){
-  if(pd.who===S.you){h=targeting?`<p class="q">${A[targeting].n}: выбери соперника слева</p><div class="pbtns"><button class="btn ghost" id="cancelT">Отмена</button></div>`:`<p class="q">Твой ход${must?': 10 золотых, Вотум недоверия обязателен':''}</p><p class="sub">Любую роль можно заявить, даже если её нет. Без выбора через минуту возьмётся Доход.</p>`}
-  else{h=`<p class="q">Ходит ${nameOf(pd.who)}</p>`;hot=false}
+  if(pd.who===S.you){h=targeting?`<div class="q">${AN[targeting]}: выбери соперника</div><p class="sub">Нажми на место соперника за столом.</p><div class="row"><button class="btn" id="cancelT">Отмена</button></div>`:`<div class="q">Твой ход${must?': Вотум обязателен':''}</div><p class="sub">Выбери действие справа. Любую роль можно заявить, даже если её нет.</p>`}
+  else{h=`<div class="q">Ходит ${nm(pd.who)}</div>`;hot=false}
  } else if(pd.kind==='challenge'){
-  if(pd.canAct)h=`<p class="q">${esc(pd.text)}</p><p class="sub">Не поверишь и окажешься прав — карту теряет он. Ошибёшься — теряешь ты.</p><div class="pbtns"><button class="btn red" data-x="challenge">Не верю!</button><button class="btn ghost" data-x="pass">Верю</button>${more}</div>`;
-  else{h=(pd.claimant===S.you?'<p class="q">Ждём, поверят ли тебе…</p><p class="sub">Убеждай их в Discord!</p>':`<p class="q">${esc(pd.text)}</p><p class="sub">Ждём ответа остальных…</p>`)+(more?`<div class="pbtns">${more}</div>`:'');hot=false}
+  if(pd.canAct)h=`<div class="q">${esc(pd.text)}</div><p class="sub">Поверишь? Не поверишь и окажешься прав — карту теряет он. Ошибёшься — теряешь ты.</p><div class="row"><button class="btn red" data-x="challenge">Не верю!</button><button class="btn" data-x="pass">Верю</button>${more}</div>`;
+  else{h=(pd.claimant===S.you?'<div class="q">Поверят ли тебе?</div><p class="sub">Убеждай их в Discord.</p>':`<div class="q">${esc(pd.text)}</div><p class="sub">Ждём ответа остальных.</p>`)+(more?`<div class="row">${more}</div>`:'');hot=false}
  } else if(pd.kind==='block'){
-  if(pd.canAct)h=`<p class="q">${esc(pd.text)}</p><p class="sub">Можно заблокировать, заявив роль. Блок тоже могут проверить.</p><div class="pbtns">${pd.roles.map(r=>`<button class="btn gold" data-b="${r}">Блок: я ${R[r].s}</button>`).join('')}<button class="btn ghost" data-x="pass">Пропустить</button>${more}</div>`;
-  else{h=`<p class="q">${esc(pd.text)}</p><p class="sub">Ждём, заблокирует ли ${pd.waitingOn.map(nameOf).join(', ')}…</p>`+(more?`<div class="pbtns">${more}</div>`:'');hot=false}
+  const forOther=pd.action==='assassinate'&&pd.targetId!==S.you;
+  if(pd.canAct)h=`<div class="q">${esc(pd.text)}</div><p class="sub">${forOther?'Можно заступиться за жертву, заявив Паладина.':'Можно заблокировать, заявив роль.'} Блок тоже могут проверить.</p><div class="row">${pd.roles.map(r=>`<button class="btn gold" data-b="${r}">${forOther?'Заступиться':'Блок'}: я ${R[r].s}</button>`).join('')}<button class="btn" data-x="pass">Пропустить</button>${more}</div>`;
+  else{h=`<div class="q">${esc(pd.text)}</div><p class="sub">Ждём, заблокирует ли ${pd.waitingOn.map(nm).join(', ')}.</p>`+(more?`<div class="row">${more}</div>`:'');hot=false}
  } else if(pd.kind==='lose'){
-  if(pd.who===S.you)h=`<p class="q">${esc(pd.reason||'Ты теряешь союзника')}</p><p class="sub">Нажми на карту ниже, которую сбросишь.</p>`;
-  else{h=`<p class="q">${nameOf(pd.who)} выбирает, какого союзника потерять…</p>`;hot=false}
+  if(pd.who===S.you)h=`<div class="q">${esc(pd.reason||'Ты теряешь союзника')}</div><p class="sub">Нажми на карту внизу, которую сбросишь.</p>`;
+  else{h=`<div class="q">${nm(pd.who)} выбирает, кого из союзников потерять</div>`;hot=false}
  } else if(pd.kind==='exchange'){
-  if(pd.who===S.you&&pd.pool)h=`<p class="q">Обмен: оставь ${pd.keep===1?'1 карту':pd.keep+' карты'}</p><div class="picks">${pd.pool.map((x,i)=>`<button class="${sel.has(i)?'sel':''}" data-p="${i}" aria-pressed="${sel.has(i)}">${card(x.r,0,x.v)}</button>`).join('')}</div><div class="pbtns"><button class="btn gold" id="exOk" ${sel.size===pd.keep?'':'disabled'}>Готово</button></div>`;
-  else{h=`<p class="q">${nameOf(pd.who)} обменивается с колодой…</p>`;hot=false}
+  if(pd.who===S.you&&pd.pool)h=`<div class="q">Обмен: оставь ${pd.keep===1?'1 карту':pd.keep+' карты'}</div><div class="picks">${pd.pool.map((x,i)=>fcard(x.r,x.v,104,{btn:1,noEm:1,cls:sel.has(i)?'sel':'',attr:`data-p="${i}" aria-pressed="${sel.has(i)}"`,style:'position:relative'})).join('')}</div><div class="row"><button class="btn gold" id="exOk" ${sel.size===pd.keep?'':'disabled'}>Готово</button></div>`;
+  else{h=`<div class="q">${nm(pd.who)} меняется с колодой</div>`;hot=false}
+ } else if(pd.kind==='show'){
+  if(pd.who===S.you)h=`<div class="q">Маг ${nm(pd.actor)} допрашивает тебя</div><p class="sub">Нажми на карту внизу, которую покажешь ему. Остальные её не увидят.</p>`;
+  else{h=`<div class="q">${nm(pd.who)} показывает карту Магу ${nm(pd.actor)}</div>`;hot=false}
+ } else if(pd.kind==='inspect'){
+  if(pd.who===S.you&&pd.card)h=`<div class="q">Карта ${nm(pd.targetId)}</div><div class="picks">${fcard(pd.card.r,pd.card.v,110,{noEm:1,style:'position:relative'})}</div><p class="sub">Видишь только ты. Заставить сменить её на случайную из колоды?</p><div class="row"><button class="btn gold" data-sw="1">Заставить сменить</button><button class="btn" data-sw="0">Оставить</button></div>`;
+  else{h=`<div class="q">Маг ${nm(pd.who)} изучает карту ${nm(pd.targetId)}</div>`;hot=false}
  }
- P.className='prompt'+(hot?'':' calm');
- P.innerHTML=h+(S.phase==='game'?timer:'');
+ el.className='prompt'+(hot?'':' calm');
+ el.innerHTML=h+(S.phase==='game'&&pd?timerHtml():'');
  tick();
 }
-function tick(){const i=$('barI');if(!i||!S||!S.pending)return;const left=S.pending.deadline-(Date.now()+offset);const total=S.pending.total||15000;i.style.width=Math.max(0,Math.min(100,left/total*100))+'%'}
+function tick(){const i=$('barI');if(!i||!S||!S.pending)return;const left=Math.max(0,S.pending.deadline-(Date.now()+offset));i.style.width=Math.min(100,left/(S.pending.total||15000)*100)+'%';const t=$('barT');if(t)t.textContent=Math.ceil(left/1000)+'с'}
 setInterval(tick,200);
 
-$('acts').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(A[a].tgt){targeting=a;render()}else act({type:'action',a})};
-$('opps').onclick=e=>{const b=e.target.closest('button.opp');if(!b||!targeting)return;act({type:'action',a:targeting,t:b.dataset.id});targeting=null};
-$('prompt').onclick=e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.id==='again')return socket.emit('start');
+// ---------- Ввод ----------
+$('acts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='bribeBtn')return openBribe();const a=b.dataset.a;if(A[a].tgt){targeting=a;render()}else act({type:'action',a})};
+$('seats').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b||!targeting)return;act({type:'action',a:targeting,t:b.dataset.t});targeting=null;render()};
+$('prompt').onclick=e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='cancelT'){targeting=null;return render()}
  if(t.dataset.x)return act({type:t.dataset.x});
  if(t.dataset.b)return act({type:'block',role:t.dataset.b});
+ if(t.dataset.sw)return act({type:'inspect',swap:t.dataset.sw==='1'});
  if(t.dataset.p!=null){const i=+t.dataset.p;sel.has(i)?sel.delete(i):sel.size<S.pending.keep&&sel.add(i);return render()}
- if(t.id==='exOk')act({type:'exchange',picks:[...sel]});
-};
-$('hand').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)act({type:'lose',i:+b.dataset.i})};
-render();
+ if(t.id==='exOk')act({type:'exchange',picks:[...sel]})};
+$('me').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b||!S.pending)return;act({type:S.pending.kind==='show'?'show':'lose',i:+b.dataset.i})};
 
-// ---------- Фоновая музыка ----------
-// Если в папке public/music лежат track1.mp3 … track8.mp3, играют они по кругу.
-// Если файлов нет, играет встроенный мрачный эмбиент, собранный прямо в браузере.
+// ---------- Взятка ----------
+function openBribe(){if(!S||!S.canBribe)return;bribeTo=null;bribeN=1;$('bNote').value='';drawBribe();$('bribe').hidden=false}
+function drawBribe(){const me=P(S.you);const others=S.players.filter(p=>p.inGame&&p.alive&&p.id!==S.you);
+ $('bTo').innerHTML=others.map(p=>`<button class="btn" data-to="${esc(p.id)}" aria-pressed="${bribeTo===p.id}">${esc(p.name)}</button>`).join('');
+ $('bN').innerHTML=[1,2,3].map(n=>`<button class="btn" data-n="${n}" aria-pressed="${bribeN===n}" ${me&&me.coins>=n?'':'disabled'}>${n}</button>`).join('');
+ $('bSend').disabled=!bribeTo}
+$('bTo').onclick=e=>{const b=e.target.closest('button');if(b){bribeTo=b.dataset.to;drawBribe()}};
+$('bN').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){bribeN=+b.dataset.n;drawBribe()}};
+$('bSend').onclick=()=>{if(!bribeTo)return;socket.emit('bribe',{to:bribeTo,n:bribeN,note:$('bNote').value});$('bribe').hidden=true};
+$('bCancel').onclick=()=>{$('bribe').hidden=true};
+
+// ---------- Анимации ----------
+const fxl=$('fx');
+function addFx(html,ms){const d=document.createElement('div');d.innerHTML=html;const n=d.firstElementChild;fxl.appendChild(n);setTimeout(()=>n.remove(),ms);return n}
+function embers(x,y,n=14){for(let i=0;i<n;i++){const dx=(Math.random()*120-60)|0,dy=-(60+Math.random()*120)|0;addFx(`<div class="ember" style="left:${x+(Math.random()*80-40)}px;top:${y+(Math.random()*40-20)}px;--dx:${dx}px;--dy:${dy}px;animation-delay:${(Math.random()*.6).toFixed(2)}s"></div>`,2400)}}
+function shake(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');setTimeout(()=>stage.classList.remove('shake'),500)}
+function FX(e){if(!S||$('table').hidden)return;
+ if(e.type==='dagger'){const a=seatPos(e.from),b=seatPos(e.to);
+  const d=addFx(`<img src="/ui/dagger.png" alt="" style="position:absolute;left:0;top:0;width:46px;height:104px;transform-origin:50% 100%;filter:drop-shadow(4px 6px 4px rgba(0,0,0,.7))">`,2600);
+  const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+90;
+  d.animate([{transform:`translate(${a.x-23}px,${a.y-104}px) rotate(${ang}deg) scale(.7)`,opacity:.2},{transform:`translate(${b.x+6}px,${b.y-96}px) rotate(14deg) scale(1)`,opacity:1}],{duration:420,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'});
+  setTimeout(()=>{shake();addFx(`<div class="smoke" style="left:${b.x+10}px;top:${b.y-20}px"></div>`,2400)},420);
+  setTimeout(()=>d.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'}),2100);
+ }
+ else if(e.type==='reveal'){
+  const html=e.truth?`<div class="revealback"><div class="revealbox truth"><div class="flip">${fcard(e.role,e.v,210,{style:'position:relative'})}</div><p>${esc(e.name)}: это правда!</p></div></div>`
+   :`<div class="revealback"><div class="revealbox"><div class="flip" style="position:relative"><div class="cb" style="width:210px;height:286px;border-radius:12px;box-shadow:0 18px 30px rgba(0,0,0,.8)"></div><div class="liestamp">Блеф!</div></div><p>${esc(e.name)} не ${R[e.role].s}</p></div></div>`;
+  addFx(html,2500);
+ }
+ else if(e.type==='burn'){const p=seatPos(e.who);const w=e.who===S.you?184:120;
+  const cx=e.who===S.you?720:p.x,cy=e.who===S.you?740:p.y+80;
+  addFx(`<div style="position:absolute;left:${cx-w/2}px;top:${cy-w*1.36/2}px"><div class="burn" style="animation-delay:.6s">${fcard(e.r,e.v,w,{noEm:1,style:'position:relative'})}</div></div>`,2600);
+  setTimeout(()=>embers(cx,cy),700);
+ }
+ else if(e.type==='out'){const p=seatPos(e.who);for(let i=0;i<3;i++)setTimeout(()=>addFx(`<div class="smoke" style="left:${p.x-20+i*14}px;top:${p.y-30}px"></div>`,2500),i*250);
+  addFx(`<div class="flytext" style="left:${p.x}px;top:${p.y-60}px;color:#f08a80">выбывает</div>`,1700)}
+ else if(e.type==='coins'){const a=e.from?seatPos(e.from):{x:800,y:300},b=e.to?seatPos(e.to):{x:800,y:300};const n=Math.min(6,e.n||1);
+  for(let i=0;i<n;i++){const c=addFx(`<img src="/ui/coin.png" alt="" style="position:absolute;left:0;top:0;width:30px;height:27px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))">`,1400);
+   c.animate([{transform:`translate(${a.x-15}px,${a.y-14}px) scale(.8)`,opacity:0},{transform:`translate(${(a.x+b.x)/2-15}px,${Math.min(a.y,b.y)-80}px) scale(1.1)`,opacity:1,offset:.5},{transform:`translate(${b.x-15}px,${b.y-14}px) scale(.9)`,opacity:.9}],{duration:700,delay:i*90,easing:'ease-in-out',fill:'both'})}
+  if(e.to)addFx(`<div class="flytext" style="left:${b.x}px;top:${b.y-56}px">+${e.n}</div>`,1700)}
+ else if(e.type==='block'){const p=seatPos(e.who);addFx(`<img class="pop" src="/ui/em-${e.role}.png" alt="" style="position:absolute;left:${p.x-50}px;top:${p.y-120}px;width:100px;height:100px;filter:drop-shadow(0 0 20px rgba(255,220,140,.8))">`,1700);
+  if(e.target&&e.target!==e.who){const t=seatPos(e.target);addFx(`<img class="pop" src="/ui/em-paladin.png" alt="" style="position:absolute;left:${t.x-40}px;top:${t.y-110}px;width:80px;height:80px;filter:drop-shadow(0 0 20px rgba(255,240,180,.9))">`,1700)}}
+ else if(e.type==='slash'){const p=seatPos(e.to);addFx(`<div class="slash" style="left:${p.x-110}px;top:${p.y+20}px;width:220px"></div>`,600);setTimeout(shake,200)}
+ else if(e.type==='seal'){const p=seatPos(e.to);addFx(`<svg class="seal" style="left:${p.x-55}px;top:${p.y-90}px" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6c8 0 10 6 17 8s14-2 19 4 0 12 3 19 9 10 8 18-8 9-9 17 4 15-2 20-12 1-19 5-8 11-17 11-10-7-17-9-14 2-19-4 0-12-3-19-9-10-8-18 8-9 9-17-4-15 2-20 12-1 19-5 8-11 17-11z" fill="#9b2a22"/><circle cx="60" cy="60" r="36" fill="none" stroke="#5e130f" stroke-width="3"/><path d="M40 66l-4-22 12 10 12-16 12 16 12-10-4 22z" fill="#5e130f"/></svg>`,1900);setTimeout(shake,380)}
+}
+
+// ---------- Победа ----------
+function showVictory(){
+ const v=$('victory'),w=P(S.winner),me=P(S.you),iWon=S.winner===S.you,host=S.hostId===S.you;
+ const wc=w?w.cards.filter(c=>!c.dead):[];
+ const dur=(S.awards||[]).find(a=>a.title==='Длительность');
+ const sub=(iWon?'Все соперники пали. Корона твоя.':me&&me.inGame&&me.outRound?`Ты пал на ${me.outRound}-м круге${me.killedBy?` от руки ${esc(me.killedBy)}`:''}.`:'Партия окончена.')+(dur?' '+esc(dur.text)+'.':'');
+ v.innerHTML=`<div class="cover" style="background-image:url(/ui/throne.jpg)"></div><div class="vshade"></div>
+  <img class="crown" src="/ui/crown.png" alt="Корона">
+  <div class="vcard">${wc.map((c,i)=>fcard(c.r,c.v,170,{style:`position:absolute;left:${i*60}px;top:${i*16}px;transform:rotate(${-6+i*10}deg)`})).join('')}</div>
+  <div class="vtitle"><h1>${iWon?'Корона твоя!':`Да здравствует король ${w?esc(w.name):''}!`}</h1><p>${sub}</p></div>
+  <div class="vstats"><ul>${(S.awards||[]).filter(a=>a.title!=='Длительность').slice(0,6).map(a=>`<li><b>${esc(a.title)}</b><span>${esc(a.text)}</span></li>`).join('')}</ul></div>
+  <div class="vbtns">${host?'<button class="btn gold" id="again" style="height:54px">Новая партия</button>':'<p class="tsh" style="margin:0;color:var(--mut)">Ждём, пока создатель комнаты начнёт новую партию.</p>'}<button class="btn" id="vLeave">Выйти</button></div>`;
+ v.hidden=false;
+ requestAnimationFrame(()=>v.querySelectorAll('.crown,.vtitle,.vstats,.vbtns,.vcard').forEach(n=>n.classList.add('go')));
+ if(iWon)for(let i=0;i<40;i++)setTimeout(()=>{const s=document.createElement('div');s.className='spark';s.style.left=(560+Math.random()*320)+'px';s.style.top=(160+Math.random()*120)+'px';s.style.setProperty('--dx',(Math.random()*300-150)+'px');s.style.setProperty('--dy',(Math.random()*-200-40)+'px');v.appendChild(s);setTimeout(()=>s.remove(),3200)},2000+i*60);
+ const ag=$('again');if(ag)ag.onclick=()=>{socket.emit('start')};
+ $('vLeave').onclick=()=>{location.href='/'};
+ if(window.__music)window.__music.sting(iWon?'victory':'defeat');
+}
+
+// ---------- Музыка ----------
 const Music=(()=>{
- let on=store.get('mus')!=='0',vol=+(store.get('musVol')??35),started=false,ctx=null,master=null,timer=null,audio=null,tracks=null,ti=0;
- const NOTE=n=>440*Math.pow(2,(n-69)/12);
- const CHORDS=[[50,53,57],[46,50,53],[48,52,55],[45,48,52]]; // Ре минор, Си-бемоль, До, Ля минор
- const SCALE=[62,65,67,69,72,74,77];
- function reverb(){const len=ctx.sampleRate*3.5,b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const r=ctx.createConvolver();r.buffer=b;return r}
- function tone(type,f,t,a,hold,rel,g,dest,cut){const o=ctx.createOscillator(),e=ctx.createGain(),lp=ctx.createBiquadFilter();o.type=type;o.frequency.value=f;lp.type='lowpass';lp.frequency.value=cut;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.setValueAtTime(g,t+a+hold);e.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);o.connect(lp);lp.connect(e);e.connect(dest);o.start(t);o.stop(t+a+hold+rel+.1)}
- function synth(){
-  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
-  master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
-  const rv=reverb(),wet=ctx.createGain();wet.gain.value=.55;rv.connect(wet);wet.connect(master);
-  const bus=ctx.createGain();bus.connect(master);bus.connect(rv);
-  // гул
-  const dl=ctx.createBiquadFilter();dl.type='lowpass';dl.frequency.value=260;const dg=ctx.createGain();dg.gain.value=.07;dl.connect(dg);dg.connect(bus);
-  [[NOTE(38),0],[NOTE(38),7],[NOTE(45),-5]].forEach(([f,dt])=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;o.connect(dl);o.start()});
-  const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.05;lg.gain.value=120;lfo.connect(lg);lg.connect(dl.frequency);lfo.start();
-  let next=ctx.currentTime+.2,ci=0,pl=ctx.currentTime+2;
-  timer=setInterval(()=>{const now=ctx.currentTime;
-   while(next<now+1){CHORDS[ci%4].forEach(n=>{tone('triangle',NOTE(n),next,2.5,3.5,3,.05,bus,900);tone('sine',NOTE(n+12),next,3,3,3,.02,bus,1400)});ci++;next+=8}
-   while(pl<now+1){if(Math.random()<.55){const n=SCALE[Math.floor(Math.random()*SCALE.length)];tone('triangle',NOTE(n),pl,.006,.02,1.6,.07,bus,2400)}pl+=.5+Math.random()*1.1}
-  },250);
- }
- async function findTracks(){const out=[];for(let i=1;i<=8;i++){try{const r=await fetch(`/music/track${i}.mp3`,{method:'HEAD'});if(r.ok)out.push(`/music/track${i}.mp3`);else break}catch(e){break}}return out}
- function playTrack(){if(!tracks.length)return;audio.src=tracks[ti%tracks.length];audio.volume=vol/100;audio.play().catch(()=>{})}
- async function start(){
-  if(started)return;started=true;
-  tracks=await findTracks();
-  if(tracks.length){audio=new Audio();audio.addEventListener('ended',()=>{ti++;playTrack()});playTrack()}
-  else{synth();apply()}
- }
- function apply(){
-  if(audio){audio.volume=vol/100;on?audio.play().catch(()=>{}):audio.pause()}
-  if(master){if(on&&ctx.state==='suspended')ctx.resume();master.gain.cancelScheduledValues(ctx.currentTime);master.gain.linearRampToValueAtTime(on?(vol/100)*.9:0,ctx.currentTime+1)}
-  $('musBtn').setAttribute('aria-pressed',on);$('musTxt').textContent=on?'Музыка':'Без музыки';$('musVol').value=vol;$('musVol').disabled=!on;
- }
- // браузер разрешает звук только после первого нажатия на странице
- const kick=()=>{if(on)start().then(apply);document.removeEventListener('pointerdown',kick);document.removeEventListener('keydown',kick)};
- document.addEventListener('pointerdown',kick);document.addEventListener('keydown',kick);
- $('musBtn').onclick=()=>{on=!on;store.set('mus',on?'1':'0');if(on&&!started)start().then(apply);else apply()};
- $('musVol').oninput=e=>{vol=+e.target.value;store.set('musVol',String(vol));apply()};
+ let on=store.get('mus')!=='0',vol=+(store.get('musVol')??35),unlocked=false,scene='menu',cur=null,gi=Math.floor(Math.random()*5);
+ const G=['/music/game1.mp3','/music/game2.mp3','/music/game3.mp3','/music/game4.mp3','/music/game5.mp3'];
+ function fade(a,to,ms,done){const from=a.volume,t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(st);else done&&done()};st()}
+ function play(src,loop,next){const a=new Audio(src);a.loop=!!loop;a.volume=0;if(next)a.addEventListener('ended',next);
+  const old=cur;cur=a;if(old)fade(old,0,1200,()=>old.pause());
+  if(on&&unlocked){a.play().catch(()=>{});fade(a,vol/100,1500)}}
+ function nextGame(){gi=(gi+1)%G.length;play(G[gi],false,nextGame)}
+ function start(){if(scene==='menu')play('/music/menu1.mp3',true);else if(scene==='game')play(G[gi],false,nextGame)}
+ function setScene(s){if(s===scene&&cur)return;scene=s;if(s==='end')return;start()}
+ function sting(name){if(!on||!unlocked){return}const old=cur;cur=null;if(old)fade(old,0,800,()=>old.pause());setTimeout(()=>{const a=new Audio('/music/'+name+'.mp3');a.volume=Math.min(1,vol/100*1.6);a.play().catch(()=>{});cur=a},name==='victory'?2200:600)}
+ const unlock=()=>{if(unlocked)return;unlocked=true;if(cur&&on){cur.play().catch(()=>{});fade(cur,vol/100,1500)}else start()};
+ document.addEventListener('pointerdown',unlock,{once:false});document.addEventListener('keydown',unlock);
+ function apply(){$('musBtn').setAttribute('aria-pressed',on);$('musVol').value=vol;if(cur){if(on){if(unlocked){cur.play().catch(()=>{});cur.volume=vol/100}}else cur.pause()}}
+ $('musBtn').onclick=()=>{on=!on;store.set('mus',on?'1':'0');if(on&&!cur)start();apply()};
+ $('musVol').oninput=e=>{vol=+e.target.value;store.set('musVol',String(vol));if(cur&&on)cur.volume=vol/100};
  apply();
+ return {scene:setScene,sting};
 })();
+window.__music=Music;
 
-// ---------- Звуки событий ----------
-// Все звуки синтезируются в браузере, файлы не нужны.
+// ---------- Звуки событий (синтез) ----------
 const Sfx=(()=>{
  let on=store.get('sfx')!=='0',ctx=null,out=null,lastN=-1,lastTick=-1;
  const init=()=>{if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination)};
@@ -386,7 +602,7 @@ const Sfx=(()=>{
   coin:t=>{osc('triangle',1568,t,.003,.22,.12);osc('triangle',2093,t+.07,.003,.3,.1);noise(t,.04,.04,'highpass',6000)},
   coinDown:t=>{osc('triangle',1175,t,.003,.15,.08);osc('triangle',880,t+.08,.003,.2,.07)},
   act:t=>{osc('triangle',330,t,.01,.18,.06,null,1500)},
-  challenge:t=>{osc('sine',110,t,.005,.5,.5,38);noise(t,.18,.25,'lowpass',900);osc('sawtooth',220,t,.01,.35,.06,110,800)},
+  challenge:t=>{noise(t,.25,.16,'bandpass',900,2,5000);osc('sine',110,t+.42,.005,.5,.55,38);noise(t+.42,.18,.3,'lowpass',900)},
   truth:t=>{[1047,1319,1568,2093].forEach((f,i)=>bell(f/2,t+i*.09,1.4,.07))},
   bluff:t=>{osc('sawtooth',196,t,.01,.6,.08,98,900);osc('sawtooth',207.6,t,.01,.6,.08,104,900);osc('sine',70,t+.05,.01,.5,.25,40)},
   block:t=>{[520,1210,1870,2650,3400].forEach((f,i)=>osc('sine',f,t,.002,.7/(1+i*.4),.12/(1+i*.6)));noise(t,.08,.15,'highpass',3000)},
@@ -394,24 +610,21 @@ const Sfx=(()=>{
   assassin:t=>{noise(t,.35,.18,'bandpass',800,2,6000);osc('sine',2400,t+.25,.002,.25,.04,3200)},
   steal:t=>{noise(t,.22,.12,'bandpass',1200,1.5,4000);SND.coin(t+.18)},
   exchange:t=>{for(let i=0;i<5;i++)noise(t+i*.06,.05,.1,'bandpass',1800+i*200,2)},
-  lose:t=>{osc('sine',80,t,.005,1.1,.5,35);noise(t,.5,.2,'lowpass',400);osc('triangle',220,t+.05,.01,.9,.05,110)},
+  lose:t=>{noise(t+.5,1.2,.12,'bandpass',600,.7,2400);osc('sine',80,t+.5,.005,1.1,.45,35)},
   out:t=>{osc('sine',60,t,.005,1.4,.5,30);bell(110,t+.1,4,.18);bell(110,t+1.6,4,.12)},
   turn:t=>{osc('sawtooth',293.7,t,.05,.35,.08,null,1100);osc('sawtooth',440,t+.25,.05,.6,.09,null,1300)},
   more:t=>{bell(880,t,1,.05)},
   start:t=>{bell(73.4,t,5,.25);osc('sine',55,t,.01,3,.3)},
-  win:t=>{[293.7,370,440,587.3].forEach((f,i)=>{osc('sawtooth',f,t+i*.16,.02,.5,.07,null,1800);osc('triangle',f*2,t+i*.16,.02,.5,.05)});[293.7,370,440,587.3].forEach(f=>osc('sawtooth',f,t+.7,.05,1.8,.05,null,1600))},
-  defeat:t=>{[220,207.6,196,174.6].forEach((f,i)=>osc('triangle',f,t+i*.3,.02,.6,.09,null,1200))},
+  win:t=>{},defeat:t=>{},
   tick:t=>{osc('square',1400,t,.001,.04,.05,null,3000)}
  };
  function play(name,delay=0){if(!on||!SND[name])return;try{init();if(ctx.state==='suspended')ctx.resume();SND[name](T()+.02+delay)}catch(e){console.warn('sfx',name,e)}}
- function needsMe(s){const p=s&&s.pending;if(!p||s.phase!=='game')return false;return (p.kind==='action'&&p.who===s.you)||((p.kind==='challenge'||p.kind==='block')&&p.canAct)||((p.kind==='lose'||p.kind==='exchange')&&p.who===s.you)}
+ function needsMe(s){const p=s&&s.pending;if(!p||s.phase!=='game')return false;return (p.kind==='action'&&p.who===s.you)||((p.kind==='challenge'||p.kind==='block')&&p.canAct)||((p.kind==='lose'||p.kind==='exchange'||p.kind==='show'||p.kind==='inspect')&&p.who===s.you)}
  function onState(prev,s){
   const maxN=s.log.reduce((m,l)=>Math.max(m,l.n||0),0);
   if(lastN<0||!prev||prev.code!==s.code){lastN=maxN;return}
   let k=0;
-  for(const l of s.log){if((l.n||0)<=lastN||!l.s)continue;
-   const name=l.s==='win'?(s.winner===s.you?'win':'defeat'):l.s;
-   play(name,k*.35);k++}
+  for(const l of s.log){if((l.n||0)<=lastN||!l.s)continue;play(l.s,k*.35);k++}
   lastN=Math.max(lastN,maxN);
   let up=false,down=false;
   for(const p of s.players){const q=prev.players.find(x=>x.id===p.id);if(!q||!q.inGame||!p.inGame)continue;if(p.coins>q.coins)up=true;else if(p.coins<q.coins)down=true}
@@ -421,12 +634,14 @@ const Sfx=(()=>{
  }
  setInterval(()=>{if(!S||!needsMe(S))return;const left=Math.ceil((S.pending.deadline-(Date.now()+offset))/1000);if(left>0&&left<=5&&left!==lastTick){lastTick=left;play('tick')}},200);
  document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))play('click')});
- const apply=()=>{$('sfxBtn').setAttribute('aria-pressed',on);$('sfxTxt').textContent=on?'Звуки':'Без звуков'};
+ const apply=()=>{$('sfxBtn').setAttribute('aria-pressed',on)};
  $('sfxBtn').onclick=()=>{on=!on;store.set('sfx',on?'1':'0');apply()};
  apply();
  return {onState,play};
 })();
 window.__sfx=Sfx;
+
+render();
 }
 </script>
 </body>
