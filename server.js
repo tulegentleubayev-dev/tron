@@ -190,6 +190,7 @@ function botBlocks(room, o, pd) {
   const own = rs.find((r) => has(o, r));
   const isTarget = pd.targetId === o.id;
   if (pd.action === 'assassinate' && !isTarget) return own && chance(0.25) ? own : null;
+  if (pd.action === 'interrogate') return own ? (chance(0.5) ? own : null) : (chance(0.06) ? pick(rs) : null);
   if (own) return own;
   if (pd.action === 'aid') return chance(0.07) ? pick(rs) : null;
   const x = pd.action === 'assassinate' ? (live(o).length === 1 ? 0.65 : 0.3) : 0.2;
@@ -336,7 +337,8 @@ async function turn(room, p) {
       const ch = await askChallenge(room, p, X.role, `${what}. Заявляет, что он ${ROLES[X.role]}.`, a, t);
       if (ch && !(await resolveChallenge(room, p, X.role, ch))) {
         pay = false;
-        log(room, `Действие «${X.n}» отменено`);
+        log(room, `Действие «${X.n}» отменено: ${p.name} блефовал`);
+        fx(room, { type: 'cancel', actor: p.id, text: `${X.n} сорван: блеф раскрыт` });
         return;
       }
     }
@@ -355,7 +357,8 @@ async function turn(room, p) {
         push(room);
         const ch = await askChallenge(room, b.p, b.r, `${b.p.name} блокирует «${X.n}», заявляя, что он ${ROLES[b.r]}.`, 'block', p);
         if (!ch || (await resolveChallenge(room, b.p, b.r, ch))) {
-          log(room, `Действие «${X.n}» отменено`);
+          log(room, `Действие «${X.n}» отменено: ${b.p.name} заблокировал (${ROLES[b.r]})`);
+          fx(room, { type: 'cancel', actor: p.id, text: `${X.n} сорван: ${b.p.name} блокирует (${ROLES[b.r]})` });
           return;
         }
       }

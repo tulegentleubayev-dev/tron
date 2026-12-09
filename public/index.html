@@ -219,7 +219,7 @@ button.fcard.can{animation:lift 1.2s ease-in-out infinite}
 <button class="round" id="musBtn" aria-pressed="true" title="Музыка"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
 <input type="range" id="musVol" min="0" max="100" aria-label="Громкость музыки">
 <button class="round" id="sfxBtn" aria-pressed="true" title="Звуки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-<span class="tsh" style="font-size:13px;color:#8a7b66">v1.3</span>
+<span class="tsh" style="font-size:13px;color:#8a7b66">v1.3.1</span>
 <button class="btn ghost" id="rulesBtn" style="height:42px;border-radius:21px">Правила</button>
 <button class="btn ghost" id="leave" style="height:42px;border-radius:21px" hidden>Выйти</button>
 </div>
@@ -296,6 +296,8 @@ button.fcard.can{animation:lift 1.2s ease-in-out infinite}
 @keyframes slash{0%{transform:rotate(-24deg) scaleX(0);opacity:1}60%{transform:rotate(-24deg) scaleX(1);opacity:1}100%{transform:rotate(-24deg) scaleX(1);opacity:0}}
 .seal{position:absolute;width:110px;height:110px;animation:seal 1.8s ease-out forwards}
 @keyframes seal{0%{opacity:0;transform:scale(3) rotate(-20deg)}22%{opacity:1;transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0}}
+.cancelbox{position:absolute;left:470px;top:300px;width:500px;padding:16px 20px;text-align:center;border:1px solid #8a2a20;border-radius:6px;background:rgba(30,10,8,.92);box-shadow:0 10px 40px #000;font:700 22px/1.2 'Cormorant SC',serif;color:#f6c9bd;animation:fadeUp .35s ease-out both}
+.cancelbox i{display:block;margin-top:6px;font:italic 15px Alegreya,serif;color:#d8c8ac}
 .flytext{position:absolute;font:700 22px/1 'Cormorant SC',serif;color:#f6dfa4;text-shadow:0 2px 6px #000;animation:flyt 1.6s ease-out forwards;white-space:nowrap}
 @keyframes flyt{0%{opacity:0;transform:translate(-50%,0)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
 </style>
@@ -396,7 +398,7 @@ let token=store.get('tok');if(!token){token=Math.random().toString(36).slice(2)+
 $('name').value=store.get('name')||'';
 const qp=new URLSearchParams(location.search).get('r');if(qp)$('code').value=qp.toUpperCase();
 const socket=io();
-let S=null,offset=0,joined=null,targeting=null,sel=new Set(),selKey='',bribeTo=null,bribeN=1;
+let S=null;Object.defineProperty(window,'__st',{get:()=>S});let offset=0,joined=null,targeting=null,sel=new Set(),selKey='',bribeTo=null,bribeN=1;
 const myName=()=>{const n=$('name').value.trim();store.set('name',n);return n};
 function enter(res){if(!res||res.err){$('err').textContent=res?res.err:'';return}joined=res.code;$('err').textContent='';history.replaceState(null,'','?r='+res.code)}
 $('create').onclick=()=>{if(!myName()){$('err').textContent='Введи имя';$('name').focus();return}socket.emit('create',{name:myName(),token},enter)};
@@ -635,6 +637,7 @@ function FX(e){if(!S||$('table').hidden)return;
   if(e.to)addFx(`<div class="flytext" style="left:${b.x}px;top:${b.y-56}px">+${e.n}</div>`,1700)}
  else if(e.type==='block'){const p=seatPos(e.who);addFx(`<img class="pop" src="/ui/em-${e.role}.png" alt="" style="position:absolute;left:${p.x-50}px;top:${p.y-120}px;width:100px;height:100px;filter:drop-shadow(0 0 20px rgba(255,220,140,.8))">`,1700);
   if(e.target&&e.target!==e.who){const t=seatPos(e.target);addFx(`<img class="pop" src="/ui/em-paladin.png" alt="" style="position:absolute;left:${t.x-40}px;top:${t.y-110}px;width:80px;height:80px;filter:drop-shadow(0 0 20px rgba(255,240,180,.9))">`,1700)}}
+ else if(e.type==='cancel'){if(e.actor===S.you)addFx(`<div class="cancelbox">${esc(e.text)}<i>Карта не открывается, ход переходит дальше</i></div>`,3400)}
  else if(e.type==='slash'){const p=seatPos(e.to);addFx(`<div class="slash" style="left:${p.x-110}px;top:${p.y+20}px;width:220px"></div>`,600);setTimeout(shake,200)}
  else if(e.type==='seal'){const p=seatPos(e.to);addFx(`<svg class="seal" style="left:${p.x-55}px;top:${p.y-90}px" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6c8 0 10 6 17 8s14-2 19 4 0 12 3 19 9 10 8 18-8 9-9 17 4 15-2 20-12 1-19 5-8 11-17 11-10-7-17-9-14 2-19-4 0-12-3-19-9-10-8-18 8-9 9-17-4-15 2-20 12-1 19-5 8-11 17-11z" fill="#9b2a22"/><circle cx="60" cy="60" r="36" fill="none" stroke="#5e130f" stroke-width="3"/><path d="M40 66l-4-22 12 10 12-16 12 16 12-10-4 22z" fill="#5e130f"/></svg>`,1900);setTimeout(shake,380)}
 }
